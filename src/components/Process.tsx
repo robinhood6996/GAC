@@ -1,90 +1,198 @@
 "use client";
 
-import { useState } from "react";
+import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
 import { steps } from "@/lib/content";
 import { Icon } from "./Icon";
-import { SectionHeading } from "./ui";
+
+const SHRINK = 0.05; // how much a card shrinks for every card stacked over it
+
+/*
+ * Process: a scroll-linked stacking deck.
+ * Every card is sticky at a slightly lower offset, so the next card slides up over the previous one,
+ * and covered cards shrink with the scroll (written straight to the DOM in a rAF, no React render per frame).
+ * Desktop pairs the deck with a sticky step list; phones get a sticky numbered stepper above it.
+ * Where stacking is off (short screens) the cards are a plain list, and the script stands down.
+ */
+
+/** Scroll offsets, relative to the deck's top, at which each card settles onto the stack. */
+function settlePoints(deck: HTMLElement) {
+  const slots = Array.from(deck.children) as HTMLElement[];
+  const gap = parseFloat(getComputedStyle(deck).rowGap) || 0;
+  let natural = 0;
+  return slots.map((slot) => {
+    const stick = parseFloat(getComputedStyle(slot).top) || 0; // offsetTop is unusable: it includes the sticky shift
+    const at = natural - stick;
+    natural += slot.offsetHeight + gap;
+    return at;
+  });
+}
 
 export function Process() {
+  const n = steps.length;
   const [active, setActive] = useState(0);
-  const cur = steps[active];
-  const last = steps.length - 1;
+  const [stacked, setStacked] = useState(true);
+  const deckRef = useRef<HTMLOListElement>(null);
+  const railRef = useRef<HTMLElement>(null);
+  const lineRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    let raf = 0;
+    let last = -1;
+
+    const update = () => {
+      raf = 0;
+      const deck = deckRef.current;
+      if (!deck) return;
+      const slots = Array.from(deck.children) as HTMLElement[];
+      const stacking = slots[0] && getComputedStyle(slots[0]).position === "sticky";
+      setStacked(!!stacking);
+      if (!stacking) {
+        slots.forEach((s) => { const c = s.firstElementChild as HTMLElement; c.style.transform = ""; c.style.removeProperty("--cover"); });
+        return;
+      }
+      const at = settlePoints(deck);
+      const scrolled = -deck.getBoundingClientRect().top;
+      // Continuous progress in "cards settled": 0 when card 1 sits on top, n-1 when the last one does.
+      let p = 0;
+      for (let i = 0; i < n - 1; i++) {
+        if (scrolled >= at[i + 1]) p = i + 1;
+        else { p = i + Math.max(0, (scrolled - at[i]) / (at[i + 1] - at[i])); break; }
+      }
+      p = Math.min(Math.max(p, 0), n - 1);
+
+      const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      slots.forEach((slot, i) => {
+        const card = slot.firstElementChild as HTMLElement;
+        const cover = Math.min(Math.max(p - i, 0), n - 1 - i);
+        card.style.transform = cover > 0 && !still ? `scale(${1 - cover * SHRINK})` : "";
+        card.style.setProperty("--cover", String(Math.min(cover, 1)));
+      });
+      if (railRef.current) railRef.current.style.transform = `scaleY(${p / (n - 1)})`;
+      if (lineRef.current) lineRef.current.style.transform = `scaleX(${p / (n - 1)})`;
+      const a = Math.min(Math.round(p), n - 1);
+      if (a !== last) { last = a; setActive(a); }
+    };
+
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [n]);
+
+  /* While stacking, scroll so the chosen card has just settled on top; otherwise the #step link jumps as usual. */
+  const goTo = (i: number) => (e: React.MouseEvent) => {
+    const deck = deckRef.current;
+    const slot = deck?.children[i] as HTMLElement | undefined;
+    if (!deck || !slot || getComputedStyle(slot).position !== "sticky") return;
+    e.preventDefault();
+    const top = deck.getBoundingClientRect().top + window.scrollY + settlePoints(deck)[i] + 2;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top, behavior: reduce ? "auto" : "smooth" });
+  };
 
   return (
-    <section id="process" aria-labelledby="process-title" className="px-6 py-28">
-      <div className="mx-auto flex max-w-[1240px] flex-col gap-12">
-        <SectionHeading
-          center
-          id="process-title"
-          eyebrow="How it works"
-          title="Six clear steps from first chat to campus."
-          intro="Tap a step to see exactly what we handle for you."
-        />
+    <section id="process" aria-labelledby="process-title" className="section proc">
+      <div aria-hidden className="proc__wave proc__wave--l" />
+      <div aria-hidden className="proc__wave proc__wave--r" />
 
-        <div className="reveal relative">
-          <div aria-hidden className="absolute left-[8%] right-[8%] top-[27px] hidden h-1 rounded bg-[#E3EAF7] md:block">
-            <div className="h-full rounded bg-brand transition-[width] duration-500" style={{ width: `${(active / last) * 100}%` }} />
+      <div className="container grid12 process">
+        <div className="process__side">
+          <div className="head-block">
+            <span className="svc__eyebrow"><Icon name="cap" size={18} />Our process</span>
+            <h2 id="process-title">
+              From first chat <span className="proc__line">to <span className="svc__accent proc__accent">campus.</span></span>
+            </h2>
+            <p className="lead">Six steps, one counsellor, and you always know which one you are on.</p>
           </div>
-          <div role="tablist" aria-label="Process steps" className="relative grid grid-cols-3 gap-4 md:grid-cols-6">
-            {steps.map((s, i) => {
-              const done = i <= active;
-              return (
-                <button
-                  key={s.title}
-                  type="button"
-                  role="tab"
-                  id={`step-tab-${i}`}
-                  aria-selected={i === active}
-                  aria-controls="step-panel"
-                  onClick={() => setActive(i)}
-                  className="flex flex-col items-center gap-3.5 text-center transition hover:-translate-y-0.5"
-                >
-                  <span
-                    className={`flex h-[58px] w-[58px] items-center justify-center rounded-full border-[3px] font-display text-lg font-extrabold shadow-[0_0_0_6px_#fff] transition-colors ${
-                      done ? "border-brand bg-brand text-white" : "border-line-strong bg-white text-muted"
-                    }`}
-                  >
-                    {i + 1}
-                  </span>
-                  <span className={`font-display text-base font-bold leading-snug ${i === active ? "text-brand" : "text-navy"}`}>{s.title}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
 
-        <div id="step-panel" role="tabpanel" aria-labelledby={`step-tab-${active}`} className="reveal grid overflow-hidden rounded-[32px] bg-navy grid-cols-[minmax(0,1fr)] lg:grid-cols-2">
-          <div key={active} className="flex animate-fade-up flex-col gap-4 p-12 text-white">
-            <span className="text-sm font-bold uppercase tracking-[0.08em] text-gold">Step {active + 1} of {steps.length}</span>
-            <h3 className="text-[34px] font-extrabold leading-tight">{cur.title}</h3>
-            <p className="text-[17px] text-[#D6E2FA]">{cur.body}</p>
-            <div className="flex gap-3 pt-2">
-              <button type="button" aria-label="Previous step" disabled={active === 0} onClick={() => setActive((a) => Math.max(0, a - 1))}
-                className="flex h-12 w-12 items-center justify-center rounded-full border border-[#3E66B8] text-white transition hover:bg-white/10 disabled:opacity-40">
-                <Icon name="left" />
-              </button>
-              <button type="button" aria-label="Next step" disabled={active === last} onClick={() => setActive((a) => Math.min(last, a + 1))}
-                className="flex h-12 w-12 items-center justify-center rounded-full bg-gold text-navy transition hover:bg-gold-soft disabled:opacity-40">
-                <Icon name="right" />
-              </button>
-            </div>
-          </div>
-          <div className="flex flex-col justify-center gap-3.5 bg-navy-2 p-12">
-            <span className="text-sm font-semibold text-[#C6D3EE]">What GAC handles</span>
-            <ul className="flex flex-col gap-3.5">
-              {cur.items.map((it) => (
-                <li key={`${active}-${it}`} className="flex animate-fade-up items-start gap-3.5 rounded-2xl bg-navy px-4.5 py-4 text-white">
-                  <span className="mt-px flex h-6.5 w-6.5 items-center justify-center rounded-full bg-gold text-navy"><Icon name="check" size={14} /></span>
-                  {it}
+          {/* Desktop: the step list, numbered on a rail. */}
+          <nav className="process__index" aria-label="Process steps">
+            <span aria-hidden className="process__rail"><i ref={railRef} /></span>
+            <ol>
+              {steps.map((s, i) => (
+                <li key={s.title} data-on={i <= active ? "" : undefined}>
+                  <a href={`#step-${i + 1}`} aria-current={i === active ? "step" : undefined} onClick={goTo(i)}>
+                    <b className="process__num">{i + 1}</b>
+                    <span className="process__pill"><Icon name={s.icon} size={22} />{s.title}</span>
+                  </a>
                 </li>
               ))}
-            </ul>
-          </div>
+            </ol>
+          </nav>
         </div>
 
-        {/* Full step list stays in the HTML for crawlers and no-JS readers. */}
-        <ol className="sr-only">
-          {steps.map((s) => <li key={s.title}>{s.title}: {s.body}</li>)}
+        {/* Phone: a sticky numbered stepper. */}
+        <nav className="process__stepper" aria-label="Process steps">
+          <span aria-hidden className="process__line"><i ref={lineRef} /></span>
+          <ol>
+            {steps.map((s, i) => (
+              <li key={s.title} data-on={i <= active ? "" : undefined}>
+                <a href={`#step-${i + 1}`} aria-current={i === active ? "step" : undefined} aria-label={`Step ${i + 1}: ${s.title}`} onClick={goTo(i)}>
+                  {i + 1}
+                </a>
+              </li>
+            ))}
+          </ol>
+          <p aria-hidden className="process__now">{steps[active].title}</p>
+        </nav>
+
+        <ol ref={deckRef} className="deck">
+          {steps.map((s, i) => (
+            <li key={s.title} id={`step-${i + 1}`} className="deck__slot" style={{ ["--i" as string]: i } as React.CSSProperties}>
+              <article className="step-card" data-seen={!stacked || i <= active ? "" : undefined}>
+                <div className="step-card__media">
+                  <span className="step-card__brand">
+                    <span className="step-card__logo"><Image src="/gac-logo.jpg" alt="" width={30} height={30} /></span>
+                    GAC
+                  </span>
+                  <span aria-hidden className="step-card__icon"><Icon name={s.icon} size={38} /></span>
+                  <span aria-hidden className="step-card__num">{String(i + 1).padStart(2, "0")}</span>
+                  <svg aria-hidden className="step-card__wave" viewBox="0 0 400 48" preserveAspectRatio="none">
+                    <path className="step-card__wave-back" d="M0 22 C 90 2, 170 4, 250 18 S 360 40, 400 26 V48 H0 Z" />
+                    <path className="step-card__wave-front" d="M0 34 C 100 14, 190 20, 270 30 S 370 44, 400 36 V48 H0 Z" />
+                  </svg>
+                </div>
+                <div className="step-card__body">
+                  <div className="step-card__meta">
+                    <span className="step-card__step">Step {i + 1} of {n}</span>
+                    <span aria-hidden className="step-card__dots">
+                      {steps.map((_, k) => <i key={k} data-on={k <= i ? "" : undefined} />)}
+                    </span>
+                  </div>
+                  <div className="step-card__main">
+                    <div className="step-card__text">
+                      <h3>{s.title}</h3>
+                      <p>{s.body}</p>
+                      <ul className="step-card__ticks">
+                        {s.items.map((it, k) => (
+                          <li key={it} style={{ ["--k" as string]: k } as React.CSSProperties}>
+                            <span className="step-card__check"><Icon name="check" size={14} /></span>{it}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                    <div aria-hidden className={`step-card__spot ${s.image ? "step-card__spot--photo" : ""}`}>
+                      {s.image ? (
+                        <Image src={s.image} alt="" fill sizes="200px" style={{ objectFit: "cover" }} />
+                      ) : (
+                        <>
+                          <span className="step-card__spot-tile"><Icon name={s.spot} size={44} /></span>
+                          <span className="step-card__spot-badge"><Icon name="check" size={16} /></span>
+                          <span className="step-card__spot-base" />
+                        </>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </li>
+          ))}
         </ol>
       </div>
     </section>

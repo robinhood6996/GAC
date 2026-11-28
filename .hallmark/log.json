@@ -1,0 +1,39 @@
+[
+ {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "page",
+  "shape": "Narrative Workflow",
+  "theme": "brand",
+  "axes": "light/geometric-sans/warm",
+  "hero": "Ledge",
+  "nav": "slab",
+  "footer": "mast",
+  "imagery": "photographs, library 3 (stand-ins) · product sample in hero (GAC Match)",
+  "photos": [
+   "Suzzallo Reading Room University of Washington restoration Seattle Washington 2026.jpg",
+   "CM Deep Ellum 12122018-28 (1).jpg",
+   "Tocumen International Airport alt.jpg"
+  ],
+  "entry": "hero",
+  "fingerprint": "ledge-photo/pinned-steps/switcher/index-band/rows/form-band",
+  "sections": [
+   "Hero (reading room + GAC Match)",
+   "Split (about + office)",
+   "Pinned (six stages)",
+   "Switcher (services)",
+   "Band: Figures + Index (destinations)",
+   "Rows (benefits)",
+   "Form band (match)",
+   "Rows (FAQ)",
+   "Footer mast"
+  ],
+  "signature": "the GAC Match shortlist on the reading room",
+  "waived": [
+   "49b"
+  ],
+  "prompt": "study abroad consultancy in Dhaka: students and parents book a free consultation",
+  "draw": "157d86",
+  "date": "2026-11-28"
+ }
+]

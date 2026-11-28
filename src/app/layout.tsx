@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Montserrat } from "next/font/google";
+import Script from "next/script";
+import { ConsultModal } from "@/components/ConsultModal";
 import { site } from "@/lib/site";
 import "./globals.css";
 
@@ -7,7 +9,7 @@ const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "sw
 const montserrat = Montserrat({
   variable: "--font-montserrat",
   subsets: ["latin"],
-  weight: ["600", "700", "800"],
+  weight: ["700", "800"],
   display: "swap",
 });
 
@@ -68,15 +70,15 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-BD" className={`${inter.variable} ${montserrat.variable} scroll-smooth antialiased`}>
-      <body className="bg-white font-sans text-ink">
-        <a
-          href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-brand focus:px-4 focus:py-2 focus:text-white"
-        >
-          Skip to content
-        </a>
+    <html lang="en-BD" className={`${inter.variable} ${montserrat.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Marks script as available before paint; switchers show every panel without it. */}
+        <Script id="js-flag" strategy="beforeInteractive">{"document.documentElement.classList.add('js')"}</Script>
+      </head>
+      <body>
+        <a href="#main" className="skip">Skip to content</a>
         {children}
+        <ConsultModal />
       </body>
     </html>
   );

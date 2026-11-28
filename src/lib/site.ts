@@ -31,8 +31,29 @@ export const site = {
   openingHoursLabel: "Saturday to Thursday, 10am to 7pm",
   foundingYear: "",
   sameAs: [] as string[], // Facebook, LinkedIn, Instagram, YouTube, Google Business Profile URLs
-  nextIntake: "the next intake",
+  nextIntake: "September 2027", // DUMMY: set your real next intake
 } as const;
+
+/**
+ * DUMMY display values (placeholders for the design only).
+ * The page shows these while the real fields in `site` are empty. They are never
+ * written to JSON-LD, metadata or llms.txt, so search and AI engines only ever see real facts.
+ * Delete this block once `site` is filled in.
+ */
+export const demo = {
+  phone: "+880 1700-000000",
+  whatsapp: "8801700000000",
+  email: "info@example.com",
+  streetAddress: "House 12, Road 5, Dhanmondi",
+} as const;
+
+/** What the page displays: the real value when set, otherwise the dummy one. */
+export const contact = {
+  phone: site.phone || demo.phone,
+  whatsapp: site.whatsapp || demo.whatsapp,
+  email: site.email || demo.email,
+  streetAddress: site.address.streetAddress || demo.streetAddress,
+};
 
 export const hasValue = (v: unknown) =>
   typeof v === "string" ? v.trim().length > 0 : v !== null && v !== undefined;

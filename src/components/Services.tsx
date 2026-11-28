@@ -1,58 +1,158 @@
-import { services } from "@/lib/content";
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { servicePath, services, serviceTrust } from "@/lib/content";
 import { Icon } from "./Icon";
 
+/*
+ * Services: a switcher. Without script every service shows in order;
+ * with script one panel shows, and a #service-id link opens its own panel.
+ * The illustration on the right is decorative and redraws its front card per service.
+ */
 export function Services() {
-  const [featured, ...rest] = services;
+  const [active, setActive] = useState(0);
+  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  useEffect(() => {
+    const fromHash = () => {
+      const i = services.findIndex((s) => `#${s.id}` === window.location.hash);
+      if (i >= 0) setActive(i);
+    };
+    fromHash();
+    window.addEventListener("hashchange", fromHash);
+    return () => window.removeEventListener("hashchange", fromHash);
+  }, []);
+
+  const onKey = (e: React.KeyboardEvent, i: number) => {
+    const n = services.length;
+    const next = e.key === "ArrowDown" || e.key === "ArrowRight" ? (i + 1) % n : e.key === "ArrowUp" || e.key === "ArrowLeft" ? (i - 1 + n) % n : -1;
+    if (next < 0) return;
+    e.preventDefault();
+    setActive(next);
+    tabs.current[next]?.focus();
+  };
+
+  const current = services[active];
+
   return (
-    <section id="services" aria-labelledby="services-title" className="bg-mist px-6 py-28">
-      <div className="mx-auto flex max-w-[1240px] flex-col gap-12">
-        <div className="reveal flex flex-wrap items-end justify-between gap-6">
-          <div className="flex max-w-2xl flex-col gap-4">
-            <span className="eyebrow bg-white!">Our services</span>
-            <h2 id="services-title" className="text-[clamp(32px,3.6vw,48px)] font-extrabold leading-[1.1] text-navy">
-              Everything between &ldquo;I want to study abroad&rdquo; and take-off.
-            </h2>
-          </div>
-          <p className="max-w-[400px] text-[17px] text-muted">Use us end to end, or pick the help you need. Every service is handled in-house by the GAC team.</p>
+    <section id="services" aria-labelledby="services-title" className="section svc">
+      <div aria-hidden className="svc__wave svc__wave--l" />
+      <div aria-hidden className="svc__wave svc__wave--r" />
+
+      <div className="container grid12 services">
+        <div className="services__head">
+          <span className="svc__eyebrow"><Icon name="cap" size={18} />Your global education partner</span>
+          <h2 id="services-title">
+            Admission, visa, FD <span className="svc__accent">and fees.</span>
+          </h2>
+          <p className="lead">Use us end to end, or pick the help you need.</p>
         </div>
 
-        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          <article id={featured.id} className="lift reveal relative flex min-h-[320px] flex-col justify-between gap-10 overflow-hidden rounded-[28px] bg-brand p-10 text-white md:col-span-2">
-            <div aria-hidden className="absolute -bottom-16 -right-16 h-64 w-64 rounded-full border-[1.5px] border-dashed border-[#6F9BEA]" />
-            <div className="flex items-center justify-between gap-4">
-              <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-brand"><Icon name={featured.icon} size={28} /></span>
-              <span className="rounded-full bg-gold px-3 py-1.5 text-[13px] font-bold text-navy">Core service</span>
-            </div>
-            <div className="relative flex max-w-[560px] flex-col gap-3">
-              <h3 className="text-[30px] font-extrabold leading-tight">{featured.title}</h3>
-              <p className="text-[17px] text-[#D6E2FA]">{featured.summary}</p>
-              <ul className="mt-1 flex flex-wrap gap-2">
-                {featured.points.map((p) => (
-                  <li key={p} className="rounded-full bg-white/12 px-3 py-1 text-sm font-medium">{p}</li>
-                ))}
-              </ul>
-              <a href="#match" className="group mt-2 inline-flex items-center gap-2 self-start border-b-2 border-gold pb-0.5 font-semibold text-white">
-                Get matched <Icon name="arrow" size={18} className="nudge" />
-              </a>
-            </div>
-          </article>
-
-          {rest.map((s, i) => (
-            <article id={s.id} key={s.id} className={`lift reveal flex flex-col gap-4 rounded-[28px] border border-line bg-white p-8 ${i === rest.length - 1 ? "md:col-span-2 lg:col-span-1" : ""}`}>
-              <span className="flex h-13 w-13 items-center justify-center rounded-2xl bg-ice text-brand"><Icon name={s.icon} size={26} /></span>
-              <div className="flex flex-1 flex-col gap-2">
-                <span className="text-[13px] font-bold text-muted">0{i + 1}</span>
-                <h3 className="text-[22px] font-bold text-navy">{s.title}</h3>
-                <p className="text-base text-muted">{s.summary}</p>
-              </div>
-              {i === rest.length - 1 && (
-                <a href="#match" className="group inline-flex min-h-12 items-center gap-2 self-start rounded-full bg-brand px-5 py-3 text-[15px] font-semibold text-white hover:bg-brand-dark">
-                  Talk to us <Icon name="arrow" size={18} className="nudge" />
-                </a>
-              )}
-            </article>
+        <div className="services__tabs" role="tablist" aria-label="Services" aria-orientation="vertical">
+          {services.map((s, i) => (
+            <button
+              key={s.id}
+              ref={(el) => { tabs.current[i] = el; }}
+              type="button"
+              role="tab"
+              id={`tab-${s.id}`}
+              aria-selected={i === active}
+              aria-controls={s.id}
+              tabIndex={i === active ? 0 : -1}
+              onClick={() => setActive(i)}
+              onKeyDown={(e) => onKey(e, i)}
+              className="services__tab"
+            >
+              <span className="services__tab-icon"><Icon name={s.icon} size={22} /></span>
+              <span className="services__tab-label">{s.title}</span>
+              <Icon name="right" size={18} />
+            </button>
           ))}
         </div>
+
+        <div className="services__panels">
+          {services.map((s, i) => {
+            const [first, ...rest] = s.title.split(" & ");
+            return (
+              <article
+                key={s.id}
+                id={s.id}
+                role="tabpanel"
+                aria-labelledby={`tab-${s.id}`}
+                className={`service ${i === active ? "is-on" : ""}`}
+              >
+                <div className="service__title">
+                  <span className="service__icon"><Icon name={s.icon} size={30} /></span>
+                  <h3>
+                    {first}
+                    {rest.length > 0 && <> <span>&amp; {rest.join(" & ")}</span></>}
+                  </h3>
+                </div>
+                <p>{s.summary}</p>
+                <ul className="service__points">
+                  {s.points.map((p, k) => (
+                    <li key={p} style={{ ["--k" as string]: k } as React.CSSProperties}>
+                      <span className="service__point-icon"><Icon name={s.pointIcons[k] ?? "check"} size={26} /></span>
+                      {p}
+                    </li>
+                  ))}
+                </ul>
+                <div className="service__actions">
+                  <a href="#match" data-consult="" className="svc__cta">
+                    {s.featured ? "Get matched" : "Talk to us"}
+                    <Icon name="right" size={18} />
+                  </a>
+                  <Link href={servicePath(s.id)} className="textlink">
+                    Learn more<span className="sr-only"> about {s.title.toLowerCase()}</span>
+                  </Link>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+
+        {/* Decorative illustration: globe, orbit, books and a front card for the chosen service. */}
+        <div aria-hidden className="svc-art">
+          <span className="svc-art__glow" />
+          <span className="svc-art__platform" />
+          <span className="svc-art__globe">
+            <svg viewBox="0 0 200 200">
+              <circle cx="100" cy="100" r="96" />
+              <ellipse cx="100" cy="100" rx="42" ry="96" />
+              <ellipse cx="100" cy="100" rx="80" ry="96" />
+              <path d="M8 70h184M4 100h192M8 130h184" />
+            </svg>
+            <span className="svc-art__pin svc-art__pin--a"><Icon name="pin" size={20} /></span>
+            <span className="svc-art__pin svc-art__pin--b"><Icon name="pin" size={16} /></span>
+          </span>
+          <span className="svc-art__orbit" />
+          <span className="svc-art__plane"><Icon name="plane" size={26} /></span>
+          <span className="svc-art__cap"><Icon name="cap" size={56} /></span>
+          <span className="svc-art__books"><i /><i /><i /></span>
+
+          <div key={current.id} className="svc-art__card">
+            <div className="svc-art__card-head">
+              <span className="svc-art__card-icon"><Icon name={current.icon} size={22} /></span>
+              <span>
+                <small>{current.visual.label}</small>
+                <b>{current.visual.title}</b>
+              </span>
+            </div>
+            <span className="svc-art__lines"><i /><i /><i /></span>
+            <span className="svc-art__status"><Icon name="check" size={16} />{current.visual.status}</span>
+          </div>
+          <span key={`${current.id}-chip`} className="svc-art__chip"><Icon name="spark" size={16} />{current.visual.chip}</span>
+        </div>
+
+        <ul className="svc__trust" aria-label="Why students choose GAC">
+          {serviceTrust.map((t) => (
+            <li key={t.label}>
+              <Icon name={t.icon} size={30} />
+              <span>{t.label}</span>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
