@@ -1,36 +1,30 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# GAC — Global Admissions Consultancy website
 
-## Getting Started
-
-First, run the development server:
+Next.js 16 (App Router, Cache Components, Tailwind v4) marketing site for a study abroad consultancy in Bangladesh.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # set NEXT_PUBLIC_SITE_URL
+npm run dev                  # http://localhost:3000
+npm run build && npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Where things live
+- `src/lib/site.ts` — business facts (NAP, hours, socials). Feeds the UI, metadata, JSON-LD and llms.txt.
+- `src/lib/content.ts` — services, steps, FAQs, stories, destinations.
+- `src/lib/schema.ts` — JSON-LD (EducationalOrganization + ProfessionalService, WebSite, WebPage, FAQPage).
+- `src/components/*` — page sections. Only Header, Process, Stories and LeadForm are client components.
+- `src/app/actions.ts` — lead form server action (wire it to your CRM or email).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## SEO / AEO / GEO built in
+- Metadata: title template, canonical, en-BD hreflang, Open Graph, Twitter, robots, geo meta, verification env vars.
+- `/sitemap.xml`, `/robots.txt` (AI crawlers explicitly allowed), `/manifest.webmanifest`, `/opengraph-image`, icons.
+- `/llms.txt` — plain-text summary for LLM crawlers, generated from content.ts.
+- FAQ answers are server-rendered `<details>` plus FAQPage schema; answers lead with a direct sentence.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Before launch checklist
+1. Fill every empty value in `src/lib/site.ts` (phone, email, address, geo, founding year, sameAs).
+2. Replace `[placeholder]` stats, stories and the fee FAQ in `content.ts` / `About.tsx`.
+3. Set `NEXT_PUBLIC_SITE_URL` and the verification tokens in production.
+4. Connect `submitLead` in `src/app/actions.ts` to a real destination.
+5. Submit the sitemap to Google Search Console and Bing, and create a Google Business Profile with the same NAP.

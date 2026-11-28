@@ -1,0 +1,16 @@
+{
+  "target": "/ (src/app/page.tsx + src/components/*)",
+  "framework": "Next.js 16.4.6 App Router, Tailwind v4 @theme (src/app/globals.css:3-41)",
+  "designMd": null,
+  "brand": {
+    "logo": "public/gac-logo.jpg",
+    "colors": {"navy": "#0a2a6b", "brand": "#0b47b8", "sky": "#1e6fe8", "gold": "#f2b233"},
+    "faces": {"display": "Montserrat (src/app/layout.tsx)", "body": "Inter (src/app/layout.tsx)"},
+    "source": "the owner's original GAC Website.html"
+  },
+  "product": "dev server http://localhost:3000 (already running)",
+  "inspo": false,
+  "together": false,
+  "git": "dirty: everything since the create-next-app commit is uncommitted",
+  "before": "Floor 68 FAIL, Reflex 9, Warn 5 (.hallmark/before.txt)"
+}
