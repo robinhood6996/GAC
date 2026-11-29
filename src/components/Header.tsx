@@ -2,77 +2,157 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { navLinks } from "@/lib/content";
-import { hasValue, site } from "@/lib/site";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { navLinks, servicePath, services } from "@/lib/content";
+import { countries, countryPath } from "@/lib/destinations";
+import { contact, site } from "@/lib/site";
+import { Flag } from "./Flag";
 import { Icon } from "./Icon";
 
-export function Header() {
-  const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+type MenuItem = { href: string; title: string; note: string; mark: React.ReactNode };
+type Menu = { id: string; items: MenuItem[]; all: { href: string; label: string } };
 
+/* The two dropdowns: every service, and the seven country pages. */
+const MENUS: Record<"services" | "destinations", Menu> = {
+  services: {
+    id: "services-menu",
+    items: services.map((s) => ({ href: servicePath(s.id), title: s.title, note: s.points.join(", "), mark: <Icon name={s.icon} size={20} /> })),
+    all: { href: "/services", label: "See all services" },
+  },
+  destinations: {
+    id: "destinations-menu",
+    items: countries.map((c) => ({ href: countryPath(c.slug), title: `Study in ${c.name}`, note: c.tagline, mark: <Flag code={c.code} height={18} /> })),
+    all: { href: "/destinations", label: "See all destinations" },
+  },
+};
+
+/* Nav: a slab. A slim contact row (scrolls away) over one sticky navy bar, with two dropdowns. */
+export function Header() {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false); // mobile drawer
+  const [menu, setMenu] = useState<string | null>(null); // open desktop dropdown
+  const [sub, setSub] = useState<string | null>(null); // open mobile accordion
+  const navRef = useRef<HTMLUListElement>(null);
+  const closeTimer = useRef<number>(0);
+
+  const isCurrent = (href: string) => (href.startsWith("/#") ? false : href === "/" ? pathname === "/" : pathname.startsWith(href));
+
+  // Escape and outside clicks close the dropdown.
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    if (!menu) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        navRef.current?.querySelector<HTMLButtonElement>(`[aria-controls="${MENUS[menu as keyof typeof MENUS].id}"]`)?.focus();
+        setMenu(null);
+      }
+    };
+    const onDown = (e: PointerEvent) => { if (!navRef.current?.contains(e.target as Node)) setMenu(null); };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onDown);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onDown);
+    };
+  }, [menu]);
+
+  const hoverOpen = (key: string) => { window.clearTimeout(closeTimer.current); setMenu(key); };
+  const hoverClose = () => { closeTimer.current = window.setTimeout(() => setMenu(null), 160); };
 
   return (
     <>
-      <div className="bg-navy text-[13px] text-[#D6E2FA]">
-        <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-6 py-2.5">
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-            <a href={hasValue(site.phone) ? `tel:${site.phone}` : "#contact"} className="inline-flex items-center gap-2 hover:text-white">
-              <Icon name="phone" size={15} />
-              {site.phone || "[Phone number]"}
+      <div className="util">
+        <div className="container util__row">
+          <div className="util__group">
+            <a href={`tel:${contact.phone.replace(/[\s-]/g, "")}`}>
+              <Icon name="phone" size={16} />
+              {contact.phone}
             </a>
-            <a href={hasValue(site.email) ? `mailto:${site.email}` : "#contact"} className="inline-flex items-center gap-2 hover:text-white">
-              <Icon name="mail" size={15} />
-              {site.email || "[info@yourdomain.com]"}
+            <a href={`mailto:${contact.email}`}>
+              <Icon name="mail" size={16} />
+              {contact.email}
             </a>
           </div>
-          <span className="inline-flex items-center gap-2">
-            <Icon name="pin" size={15} />
-            {site.address.streetAddress ? `${site.address.streetAddress}, ` : ""}
-            {site.address.addressLocality}, Bangladesh
+          <span>
+            <Icon name="pin" size={16} />
+            {contact.streetAddress}, {site.address.addressLocality}
           </span>
         </div>
       </div>
 
-      <header
-        className={`sticky top-0 z-30 border-b bg-white/95 backdrop-blur-md transition-shadow ${
-          scrolled ? "border-line shadow-[0_8px_30px_-18px_rgba(10,42,107,.35)]" : "border-transparent"
-        }`}
-      >
-        <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-6 px-6 py-2.5">
-          <Link href="/" className="flex items-center gap-3" aria-label={`${site.shortName} home`}>
-            <Image src="/gac-logo.jpg" alt={`${site.shortName} ${site.name} logo`} width={60} height={60} priority className="h-[60px] w-[60px] object-contain" />
-            <span className="flex flex-col leading-tight">
-              <span className="font-display text-xl font-extrabold text-brand">{site.shortName}</span>
-              <span className="text-xs font-medium text-muted">{site.name}</span>
+      <header className="slab band">
+        <div className="container slab__row">
+          <Link href="/" className="slab__brand" aria-label={`${site.shortName} home`}>
+            <span className="slab__logo">
+              <Image src="/gac-logo.jpg" alt={`${site.shortName} ${site.name} logo`} width={44} height={44} priority />
+            </span>
+            <span className="slab__name">
+              <b>{site.shortName}</b>
+              <small>{site.name}</small>
             </span>
           </Link>
 
-          <nav aria-label="Main" className="hidden items-center gap-7 lg:flex">
-            {navLinks.map((l) => (
-              <a key={l.href} href={l.href} className="border-b-2 border-transparent py-2 text-[15px] font-medium text-[#24345C] transition hover:border-brand hover:text-brand">
-                {l.label}
-              </a>
-            ))}
+          <nav aria-label="Main">
+            <ul className="slab__links" ref={navRef}>
+              {navLinks.map((l) => {
+                if (!l.menu) {
+                  return (
+                    <li key={l.href}>
+                      <Link href={l.href} aria-current={isCurrent(l.href) ? "page" : undefined}>{l.label}</Link>
+                    </li>
+                  );
+                }
+                const m = MENUS[l.menu];
+                const isOpen = menu === l.menu;
+                return (
+                  <li
+                    key={l.href}
+                    className="slab__has-menu"
+                    onMouseEnter={() => hoverOpen(l.menu!)}
+                    onMouseLeave={hoverClose}
+                    onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setMenu((v) => (v === l.menu ? null : v)); }}
+                  >
+                    <button
+                      type="button"
+                      className="slab__trigger"
+                      aria-expanded={isOpen}
+                      aria-controls={m.id}
+                      aria-current={isCurrent(l.href) ? "page" : undefined}
+                      onClick={() => setMenu((v) => (v === l.menu ? null : l.menu!))}
+                    >
+                      {l.label}
+                      <Icon name="chevron" size={16} />
+                    </button>
+                    <div id={m.id} className={`slab__menu-panel ${l.menu === "destinations" ? "slab__menu-panel--grid" : ""}`} data-open={isOpen ? "" : undefined}>
+                      <ul>
+                        {m.items.map((it) => (
+                          <li key={it.href}>
+                            <Link href={it.href} onClick={() => setMenu(null)} className="slab__menu-item" aria-current={pathname === it.href ? "page" : undefined}>
+                              <span className="slab__menu-icon">{it.mark}</span>
+                              <span>
+                                <b>{it.title}</b>
+                                <small>{it.note}</small>
+                              </span>
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                      <Link href={m.all.href} onClick={() => setMenu(null)} className="slab__menu-all">
+                        {m.all.label}
+                        <Icon name="right" size={16} />
+                      </Link>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
           </nav>
 
-          <div className="flex items-center gap-3">
-            <a
-              href="#match"
-              className="group hidden min-h-11 items-center gap-2 rounded-full bg-brand px-5 py-3 text-[15px] font-semibold text-white transition hover:-translate-y-0.5 hover:bg-brand-dark sm:inline-flex"
-            >
-              Book a free consultation
-              <Icon name="arrow" size={18} className="nudge" />
-            </a>
+          <div className="slab__actions">
+            <Link href="/#match" data-consult="" className="btn btn--quiet slab__cta">Book a free consultation</Link>
             <button
               type="button"
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-line-strong text-navy lg:hidden"
+              className="slab__menu"
               aria-expanded={open}
               aria-controls="mobile-nav"
               aria-label={open ? "Close menu" : "Open menu"}
@@ -84,19 +164,42 @@ export function Header() {
         </div>
 
         {open && (
-          <nav id="mobile-nav" aria-label="Mobile" className="border-t border-line bg-white px-6 pb-6 lg:hidden">
-            <ul className="flex flex-col">
-              {navLinks.map((l) => (
-                <li key={l.href}>
-                  <a href={l.href} onClick={() => setOpen(false)} className="block border-b border-line py-4 font-display text-lg font-bold text-navy">
-                    {l.label}
-                  </a>
-                </li>
-              ))}
+          <nav id="mobile-nav" aria-label="Mobile" className="container slab__drawer">
+            <ul>
+              {navLinks.map((l) => {
+                if (!l.menu) {
+                  return (
+                    <li key={l.href}>
+                      <Link href={l.href} onClick={() => setOpen(false)} aria-current={isCurrent(l.href) ? "page" : undefined}>{l.label}</Link>
+                    </li>
+                  );
+                }
+                const m = MENUS[l.menu];
+                const subId = `mobile-${l.menu}`;
+                return (
+                  <li key={l.href}>
+                    <button type="button" className="slab__drawer-toggle" aria-expanded={sub === l.menu} aria-controls={subId} onClick={() => setSub((v) => (v === l.menu ? null : l.menu!))}>
+                      {l.label}
+                      <Icon name="chevron" size={20} />
+                    </button>
+                    {sub === l.menu && (
+                      <ul id={subId} className="slab__drawer-sub">
+                        {m.items.map((it) => (
+                          <li key={it.href}>
+                            <Link href={it.href} onClick={() => setOpen(false)}>
+                              {it.mark}
+                              {it.title}
+                            </Link>
+                          </li>
+                        ))}
+                        <li><Link href={m.all.href} onClick={() => setOpen(false)}>{m.all.label}</Link></li>
+                      </ul>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
-            <a href="#match" onClick={() => setOpen(false)} className="mt-5 flex min-h-12 items-center justify-center rounded-full bg-brand font-semibold text-white">
-              Book a free consultation
-            </a>
+            <Link href="/#match" data-consult="" onClick={() => setOpen(false)} className="btn">Book a free consultation</Link>
           </nav>
         )}
       </header>

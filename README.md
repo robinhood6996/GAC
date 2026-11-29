@@ -14,7 +14,7 @@ npm run build && npm start
 - `src/lib/content.ts` — services, steps, FAQs, stories, destinations.
 - `src/lib/schema.ts` — JSON-LD (EducationalOrganization + ProfessionalService, WebSite, WebPage, FAQPage).
 - `src/components/*` — page sections. Only Header, Process, Stories and LeadForm are client components.
-- `src/app/actions.ts` — lead form server action (wire it to your CRM or email).
+- `src/app/actions.ts` — lead form server action. Set `LEAD_WEBHOOK_URL` to receive leads as JSON; until then the form says nothing was sent.
 
 ## SEO / AEO / GEO built in
 - Metadata: title template, canonical, en-BD hreflang, Open Graph, Twitter, robots, geo meta, verification env vars.

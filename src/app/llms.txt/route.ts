@@ -1,5 +1,7 @@
 import { absoluteUrl, hasValue, site } from "@/lib/site";
-import { destinations, faqs, services, steps } from "@/lib/content";
+import { destinations, faqs, servicePath, services, steps } from "@/lib/content";
+import { latestPosts } from "@/lib/blog";
+import { countries, countryPath } from "@/lib/destinations";
 
 // GEO: a plain-text summary for LLM crawlers (llmstxt.org convention).
 
@@ -18,10 +20,21 @@ export function GET() {
 ${site.shortName} is based in Dhaka and serves students across Bangladesh who want to study abroad.
 
 ## Services
-${services.map((s) => `- [${s.title}](${absoluteUrl(`/#${s.id}`)}): ${s.summary}`).join("\n")}
+${services.map((s) => `- [${s.title}](${absoluteUrl(servicePath(s.id))}): ${s.summary}`).join("\n")}
+
+## Guides
+${latestPosts().map((p) => `- [${p.title}](${absoluteUrl(`/blog/${p.slug}`)}): ${p.excerpt}`).join("\n")}
+
+## Pages
+- [About ${site.shortName}](${absoluteUrl("/about")})
+- [All services](${absoluteUrl("/services")})
+- [All destinations](${absoluteUrl("/destinations")})
+- [Blog](${absoluteUrl("/blog")})
 
 ## Study destinations
-${destinations.map((d) => d.name).join(", ")}
+${countries.map((c) => `- [Study in ${c.name}](${absoluteUrl(countryPath(c.slug))}): ${c.intro} Intakes: ${c.facts[0].value}. Visa: ${c.visa.name}.`).join("\n")}
+
+Also: ${destinations.filter((d) => !countries.some((c) => c.code === d.code)).map((d) => d.name).join(", ")}
 
 ## How the process works
 ${steps.map((s, i) => `${i + 1}. ${s.title}: ${s.body}`).join("\n")}

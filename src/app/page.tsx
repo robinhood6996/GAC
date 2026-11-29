@@ -1,8 +1,8 @@
 import { About } from "@/components/About";
 import { Benefits } from "@/components/Benefits";
-import { Destinations } from "@/components/Destinations";
+import { BlogSection } from "@/components/Blog";
 import { Faq } from "@/components/Faq";
-import { CtaBand, Footer } from "@/components/Footer";
+import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { Hero } from "@/components/Hero";
 import { Match } from "@/components/Match";
@@ -19,15 +19,14 @@ export default function Home() {
       <Header />
       <main id="main">
         <Hero />
-        <Destinations />
         <About />
-        <Services />
         <Process />
-        <Benefits />
+        <Services />
         <Stories />
+        <Benefits />
         <Match />
+        <BlogSection />
         <Faq />
-        <CtaBand />
       </main>
       <Footer />
     </>
