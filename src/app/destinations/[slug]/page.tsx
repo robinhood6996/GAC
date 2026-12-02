@@ -2,21 +2,23 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { ConsultLink, CtaBand, DestinationCard } from "@/components/DestinationCards";
 import { Flag } from "@/components/Flag";
 import { Icon } from "@/components/Icon";
 import { Match } from "@/components/Match";
-import { PageHero, Shell } from "@/components/Page";
-import { countries, countryBySlug, countryPath } from "@/lib/destinations";
+import { JsonLd, PageHero, PageSkeleton, Shell } from "@/components/Page";
+import { getCountries, getCountry } from "@/lib/data";
+import { countryPath } from "@/lib/destinations";
 import { countryGraph } from "@/lib/schema";
 
-export function generateStaticParams() {
-  return countries.map((c) => ({ slug: c.slug }));
+export async function generateStaticParams() {
+  return (await getCountries()).map((c) => ({ slug: c.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/destinations/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const c = countryBySlug(slug);
+  const c = await getCountry(slug);
   if (!c) return {};
   const path = countryPath(c.slug);
   const title = `Study in ${c.name} from Bangladesh`;
@@ -28,14 +30,16 @@ export async function generateMetadata({ params }: PageProps<"/destinations/[slu
   };
 }
 
-export default async function CountryPage({ params }: PageProps<"/destinations/[slug]">) {
+/* Reads the slug inside Suspense so the route's shell can regenerate after admin edits. */
+async function CountryContent({ params }: Pick<PageProps<"/destinations/[slug]">, "params">) {
   const { slug } = await params;
-  const c = countryBySlug(slug);
+  const c = await getCountry(slug);
   if (!c) notFound();
-  const others = countries.filter((x) => x.slug !== c.slug);
+  const others = (await getCountries()).filter((x) => x.slug !== c.slug);
 
   return (
-    <Shell graph={countryGraph(c)}>
+    <>
+      <JsonLd data={countryGraph(c)} />
       <PageHero
         trail={[["Destinations", "/destinations"], [`Study in ${c.name}`, countryPath(c.slug)]]}
         title={<><span className="country-flag"><Flag code={c.code} height={28} /></span>Study in {c.name}</>}
@@ -45,9 +49,11 @@ export default async function CountryPage({ params }: PageProps<"/destinations/[
             <div className="country-photo__frame">
               <Image src={c.image.src} alt={c.image.alt} fill priority sizes="(min-width: 64rem) 34vw, 100vw" style={{ objectFit: "cover", objectPosition: c.image.position ?? "50% 50%" }} />
             </div>
-            <figcaption>
-              Photo: <a href={c.image.credit.url}>{c.image.credit.author}</a> ({c.image.credit.license}), Wikimedia Commons
-            </figcaption>
+            {c.image.credit && (
+              <figcaption>
+                Photo: <a href={c.image.credit.url}>{c.image.credit.author}</a> ({c.image.credit.license})
+              </figcaption>
+            )}
           </figure>
         }
       >
@@ -163,6 +169,16 @@ export default async function CountryPage({ params }: PageProps<"/destinations/[
           </ul>
         </div>
       </section>
+    </>
+  );
+}
+
+export default function CountryPage({ params }: PageProps<"/destinations/[slug]">) {
+  return (
+    <Shell>
+      <Suspense fallback={<PageSkeleton />}>
+        <CountryContent params={params} />
+      </Suspense>
     </Shell>
   );
 }

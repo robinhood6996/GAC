@@ -1,16 +1,17 @@
 import { absoluteUrl, hasValue, site } from "@/lib/site";
-import { destinations, faqs, servicePath, services, steps } from "@/lib/content";
-import { latestPosts } from "@/lib/blog";
-import { countries, countryPath } from "@/lib/destinations";
+import { destinations, servicePath, steps } from "@/lib/content";
+import { getCountries, getFaqs, getPosts, getServices, getSettings } from "@/lib/data";
+import { countryPath } from "@/lib/destinations";
 
 // GEO: a plain-text summary for LLM crawlers (llmstxt.org convention).
 
-export function GET() {
+export async function GET() {
+  const [settings, services, countries, faqs, posts] = await Promise.all([getSettings(), getServices(), getCountries(), getFaqs(), getPosts()]);
   const contact = [
-    hasValue(site.phone) && `- Phone: ${site.phone}`,
-    hasValue(site.email) && `- Email: ${site.email}`,
-    `- Location: ${[site.address.streetAddress, site.address.addressLocality, "Bangladesh"].filter(hasValue).join(", ")}`,
-    `- Hours: ${site.openingHoursLabel}`,
+    hasValue(settings.phone) && `- Phone: ${settings.phone}`,
+    hasValue(settings.email) && `- Email: ${settings.email}`,
+    `- Location: ${[settings.streetAddress, site.address.addressLocality, "Bangladesh"].filter(hasValue).join(", ")}`,
+    `- Hours: ${settings.openingHoursLabel}`,
   ].filter(Boolean);
 
   const body = `# ${site.name} (${site.shortName})
@@ -23,7 +24,7 @@ ${site.shortName} is based in Dhaka and serves students across Bangladesh who wa
 ${services.map((s) => `- [${s.title}](${absoluteUrl(servicePath(s.id))}): ${s.summary}`).join("\n")}
 
 ## Guides
-${latestPosts().map((p) => `- [${p.title}](${absoluteUrl(`/blog/${p.slug}`)}): ${p.excerpt}`).join("\n")}
+${posts.map((p) => `- [${p.title}](${absoluteUrl(`/blog/${p.slug}`)}): ${p.excerpt}`).join("\n")}
 
 ## Pages
 - [About ${site.shortName}](${absoluteUrl("/about")})

@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { faqs } from "@/lib/content";
+import { getFaqs } from "@/lib/data";
 import { Icon } from "./Icon";
 
 // Native <details> keeps every answer in server-rendered HTML (good for AEO) with zero JS.
-export function Faq() {
+export async function Faq() {
+  const faqs = await getFaqs();
   return (
     <section id="faq" aria-labelledby="faq-title" className="section section--l">
       <div className="container grid12 faq">

@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { Footer } from "@/components/Footer";
-import { Header } from "@/components/Header";
+import { SiteHeader } from "@/components/SiteHeader";
 import { ButtonLink } from "@/components/ui";
 
 export default function NotFound() {
   return (
     <>
-      <Header />
+      <SiteHeader />
       <main id="main" className="page-hero not-found">
         <div className="container page-hero__text">
           <h1 id="page-title">This page has moved or never existed.</h1>

@@ -1,0 +1,51 @@
+import type { Metadata } from "next";
+import { AdminForm } from "@/components/admin/AdminForm";
+import { RowsField } from "@/components/admin/RowsField";
+import { Field, PageHead, Panel } from "@/components/admin/ui";
+import { saveSettings } from "@/lib/admin/content-actions";
+import { requireUser } from "@/lib/auth";
+import { getSettings, getStats } from "@/lib/data";
+import { mailConfigured } from "@/lib/mail";
+
+export const metadata: Metadata = { title: "Site settings" };
+
+export default async function SettingsPage() {
+  await requireUser();
+  const [s, stats] = await Promise.all([getSettings(), getStats()]);
+  return (
+    <>
+      <PageHead title="Site settings" description="Contact details, the intake, figures and who gets new-lead emails." />
+      {!mailConfigured() && (
+        <p className="adm-alert" data-kind="warn">Email is not sending yet. Add RESEND_API_KEY and MAIL_FROM to the server environment, then redeploy.</p>
+      )}
+      <AdminForm action={saveSettings} submitLabel="Save settings">
+        <div className="adm-grid-2">
+          <div className="adm-form">
+            <Panel title="Contact details" description="Shown in the header, footer and search results. Empty fields show placeholders on the site and are left out of search data.">
+              <div className="adm-fields adm-fields--2">
+                <Field label="Phone"><input className="adm-input" name="phone" defaultValue={s.phone} placeholder="+880 1XXX-XXXXXX" /></Field>
+                <Field label="WhatsApp number" hint="Digits with country code, e.g. 8801711000000."><input className="adm-input" name="whatsapp" defaultValue={s.whatsapp} inputMode="numeric" /></Field>
+                <Field label="Email"><input className="adm-input" name="email" type="email" defaultValue={s.email} /></Field>
+                <Field label="Street address"><input className="adm-input" name="streetAddress" defaultValue={s.streetAddress} placeholder="House 00, Road 00, Gulshan 1" /></Field>
+                <Field label="Opening hours"><input className="adm-input" name="openingHoursLabel" defaultValue={s.openingHoursLabel} /></Field>
+                <Field label="Next intake" hint="The hero chip: Admissions open for ..."><input className="adm-input" name="nextIntake" defaultValue={s.nextIntake} /></Field>
+                <Field label="Social profiles" hint="One full URL per line (Facebook, LinkedIn, Google Business Profile)." wide>
+                  <textarea className="adm-textarea" name="sameAs" rows={3} defaultValue={s.sameAs.join("\n")} />
+                </Field>
+              </div>
+            </Panel>
+            <Panel title="Figures" description="The hero and destinations figures. Only publish numbers you can stand behind.">
+              <RowsField name="stats" label="Figures" max={4} columns={[{ key: "value", label: "Figure" }, { key: "label", label: "Label" }]}
+                initial={stats.map((x) => ({ value: x.value, label: x.label }))} addLabel="Add figure" />
+            </Panel>
+          </div>
+          <Panel title="New-lead emails" description="Everyone here gets an email for each consultation request.">
+            <Field label="Send to" hint="One email per line.">
+              <textarea className="adm-textarea" name="notifyEmails" rows={4} defaultValue={s.notifyEmails.join("\n")} />
+            </Field>
+          </Panel>
+        </div>
+      </AdminForm>
+    </>
+  );
+}

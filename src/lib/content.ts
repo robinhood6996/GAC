@@ -2,7 +2,8 @@ export type IconName =
   | "cap" | "passport" | "bank" | "file" | "card" | "target" | "users" | "wallet"
   | "shield" | "globe" | "clock" | "check" | "arrow" | "phone" | "mail" | "pin"
   | "plane" | "quote" | "chat" | "chevron" | "left" | "right" | "menu" | "close" | "spark"
-  | "userCheck" | "fileSearch" | "layers" | "bolt" | "calendar" | "receipt" | "message" | "pen";
+  | "userCheck" | "fileSearch" | "layers" | "bolt" | "calendar" | "receipt" | "message" | "pen"
+  | "grid" | "inbox" | "cog" | "image" | "trash" | "plus" | "logout" | "external" | "up" | "down" | "search" | "download" | "eye";
 
 export const destinations = [
   { code: "GB", name: "United Kingdom" },
@@ -21,12 +22,14 @@ export const destinations = [
   { code: "HU", name: "Hungary" },
   { code: "JP", name: "Japan" },
   { code: "KR", name: "South Korea" },
+  { code: "NO", name: "Norway" },
+  { code: "CY", name: "Cyprus" },
 ];
 
 export const stats = [
   { value: "5,000+", label: "Students guided", demo: true },
   { value: "98%", label: "Visa success rate", demo: true },
-  { value: "16+", label: "Study destinations" },
+  { value: "18+", label: "Study destinations" },
 ];
 
 export const services: {
@@ -90,7 +93,7 @@ export const services: {
 /** The trust strip under the services switcher. */
 export const serviceTrust: { icon: IconName; label: string }[] = [
   { icon: "cap", label: "From application to admission" },
-  { icon: "globe", label: "Sixteen destinations" },
+  { icon: "globe", label: "Eighteen destinations" },
   { icon: "shield", label: "Transparent process" },
   { icon: "users", label: "One counsellor throughout" },
   { icon: "bolt", label: "Fast, hassle-free files" },
@@ -150,7 +153,7 @@ export const benefits: { icon: IconName; title: string; body: string }[] = [
   { icon: "users", title: "One dedicated counsellor", body: "One person knows your file, first meeting to visa." },
   { icon: "wallet", title: "Financial paperwork sorted", body: "FD, statements and fees handled in-house." },
   { icon: "shield", title: "Files checked before submission", body: "Every document checked against the latest embassy checklist." },
-  { icon: "globe", title: "Global choice", body: "Compare universities across 16+ destinations, not one country." },
+  { icon: "globe", title: "Global choice", body: "Compare universities across 18+ destinations, not one country." },
   { icon: "clock", title: "Updates at every stage", body: "Always know what is submitted, pending and next." },
 ];
 
@@ -199,7 +202,7 @@ export const faqs = [
 ];
 
 export const studyLevels = ["Foundation / Diploma", "Bachelor's", "Master's", "PhD"];
-export const formDestinations = ["United Kingdom", "United States", "Canada", "Australia", "Germany", "Ireland", "Malaysia", "Rest of Europe", "Not sure yet"];
+export const formDestinations = ["United Kingdom", "United States", "Canada", "Australia", "Germany", "Ireland", "Malaysia", "Italy", "Finland", "Norway", "New Zealand", "South Korea", "Cyprus", "Hungary", "Rest of Europe", "Not sure yet"];
 
 /** Main navigation. Home-page sections use "/#id" so they work from every page; `menu` opens the services dropdown. */
 export const navLinks: { href: string; label: string; menu?: "services" | "destinations" }[] = [

@@ -18,5 +18,12 @@ export const formFlag: Record<string, string> = {
   Germany: "de",
   Ireland: "ie",
   Malaysia: "my",
+  Italy: "it",
+  Finland: "fi",
+  Norway: "no",
+  "New Zealand": "nz",
+  "South Korea": "kr",
+  Cyprus: "cy",
+  Hungary: "hu",
   "Rest of Europe": "eu",
 };

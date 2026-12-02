@@ -1,28 +1,28 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { Icon } from "@/components/Icon";
 import { Match } from "@/components/Match";
-import { PageHero, Shell } from "@/components/Page";
+import { JsonLd, PageHero, PageSkeleton, Shell } from "@/components/Page";
 import { ButtonLink } from "@/components/ui";
-import { servicePath, services } from "@/lib/content";
+import { servicePath } from "@/lib/content";
+import { getService, getServices } from "@/lib/data";
 import { serviceGraph } from "@/lib/schema";
-import { serviceDetails } from "@/lib/service-details";
 
-export function generateStaticParams() {
-  return services.map((s) => ({ slug: s.id }));
+export async function generateStaticParams() {
+  return (await getServices()).map((s) => ({ slug: s.id }));
 }
 
-function load(slug: string) {
-  const service = services.find((s) => s.id === slug);
-  const detail = serviceDetails[slug];
-  if (!service || !detail) notFound();
-  return { service, detail };
+async function load(slug: string) {
+  const service = await getService(slug);
+  if (!service || !service.detail) notFound();
+  return { service, detail: service.detail };
 }
 
 export async function generateMetadata({ params }: PageProps<"/services/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const s = services.find((x) => x.id === slug);
+  const s = await getService(slug);
   if (!s) return {};
   const path = servicePath(s.id);
   return {
@@ -33,13 +33,15 @@ export async function generateMetadata({ params }: PageProps<"/services/[slug]">
   };
 }
 
-export default async function ServicePage({ params }: PageProps<"/services/[slug]">) {
+/* Reads the slug inside Suspense so the route's shell can regenerate after admin edits. */
+async function ServiceContent({ params }: Pick<PageProps<"/services/[slug]">, "params">) {
   const { slug } = await params;
-  const { service: s, detail: d } = load(slug);
-  const others = services.filter((x) => x.id !== s.id);
+  const { service: s, detail: d } = await load(slug);
+  const others = (await getServices()).filter((x) => x.id !== s.id);
 
   return (
-    <Shell graph={serviceGraph(s, d)}>
+    <>
+      <JsonLd data={serviceGraph(s)} />
       <PageHero
         trail={[["Services", "/services"], [s.title, servicePath(s.id)]]}
         title={s.title}
@@ -137,6 +139,16 @@ export default async function ServicePage({ params }: PageProps<"/services/[slug
       </section>
 
       <Match />
+    </>
+  );
+}
+
+export default function ServicePage({ params }: PageProps<"/services/[slug]">) {
+  return (
+    <Shell>
+      <Suspense fallback={<PageSkeleton />}>
+        <ServiceContent params={params} />
+      </Suspense>
     </Shell>
   );
 }

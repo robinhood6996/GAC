@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { stats } from "@/lib/content";
-import { site } from "@/lib/site";
+import { Fragment, type CSSProperties } from "react";
+import { getContact, getStats } from "@/lib/data";
+import { CountUp } from "./CountUp";
 import { Icon } from "./Icon";
 
 /* Hero: restored to the original GAC HTML design (light mist field, GAC Match card, orbit and badges). */
@@ -10,7 +11,18 @@ const matches = [
   { name: "Technical university · Germany", pct: 88, color: "bg-sky-soft", delay: "[animation-delay:1.1s]" },
 ];
 
-export function Hero() {
+/* Each word eases in, then floats on its own slow rhythm. */
+function Words({ text, from }: { text: string; from: number }) {
+  return text.split(" ").map((w, i) => (
+    <Fragment key={w}>
+      {i > 0 && " "}
+      <span aria-hidden className="hero-word" style={{ "--i": from + i } as CSSProperties}>{w}</span>
+    </Fragment>
+  ));
+}
+
+export async function Hero() {
+  const [stats, contact] = await Promise.all([getStats(), getContact()]);
   return (
     <section aria-labelledby="hero-title" className="hero-og relative overflow-hidden bg-mist">
       <div aria-hidden className="dot-grid absolute inset-0 opacity-70" />
@@ -20,11 +32,12 @@ export function Hero() {
         <div className="flex flex-col gap-8">
           <span className="inline-flex animate-fade-up items-center gap-2.5 self-start rounded-full border border-hero-line bg-white py-2.5 pl-3 pr-5 text-base font-semibold text-brand">
             <span className="h-3 w-3 animate-pulse-ring rounded-full bg-green-500" />
-            Admissions open for {site.nextIntake}
+            Admissions open for {contact.nextIntake}
           </span>
 
-          <h1 id="hero-title" className="animate-fade-up text-[clamp(42px,4.5vw,80px)] font-extrabold leading-[1.04] text-navy [animation-delay:.08s]">
-            Your perfect university, <span className="text-sky">matched to you.</span>
+          <h1 id="hero-title" aria-label="Your perfect university, matched to you." className="hero-title text-[clamp(42px,4.5vw,80px)] font-extrabold leading-[1.04] text-navy">
+            <Words text="Your perfect university," from={0} />{" "}
+            <span className="text-sky"><Words text="matched to you." from={3} /></span>
           </h1>
 
           <p id="hero-summary" className="max-w-[640px] animate-fade-up text-[19px] leading-relaxed text-body lg:text-[22px] [animation-delay:.18s]">
@@ -49,10 +62,10 @@ export function Hero() {
           </div>
 
           <dl className="grid max-w-[640px] animate-fade-up grid-cols-3 gap-6 border-t border-hero-line [animation-delay:.45s]">
-            {stats.map((s) => (
+            {stats.map((s, i) => (
               <div key={s.label} className="flex flex-col-reverse gap-1 pt-5">
                 <dt className="text-sm text-muted sm:text-base">{s.label}</dt>
-                <dd className="font-display text-[24px] font-extrabold text-navy sm:text-[38px]">{s.value}</dd>
+                <dd className="font-display text-[24px] font-extrabold text-navy sm:text-[38px]"><CountUp value={s.value} delay={700 + i * 150} /></dd>
               </div>
             ))}
           </dl>

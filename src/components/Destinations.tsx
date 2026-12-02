@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { destinations } from "@/lib/content";
-import { countries, countryPath } from "@/lib/destinations";
+import { getCountries } from "@/lib/data";
+import { countryPath } from "@/lib/destinations";
 import { Flag } from "./Flag";
 
-/* The sixteen destinations as an index, each with its flag. */
-export function Destinations() {
+/* The eighteen destinations as an index, each with its flag. */
+export async function Destinations() {
+  const countries = await getCountries();
   const pages = new Map(countries.map((c) => [c.code, countryPath(c.slug)]));
   return (
     <ul className="dest__index" aria-label="Study destinations">

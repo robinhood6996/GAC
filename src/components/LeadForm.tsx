@@ -69,6 +69,14 @@ export function LeadForm({ source = "page", initialDestinations = ["United Kingd
             Phone or WhatsApp
             <input name="phone" type="tel" autoComplete="tel" inputMode="tel" required placeholder="+880 1XXX-XXXXXX" />
           </label>
+          <label className="field field--wide">
+            Email <span className="field__hint">(optional, we send you a copy)</span>
+            <input name="email" type="email" autoComplete="email" inputMode="email" placeholder="you@example.com" />
+          </label>
+          <label className="hp" aria-hidden="true">
+            Company
+            <input name="company" type="text" tabIndex={-1} autoComplete="off" />
+          </label>
         </div>
       </fieldset>
 

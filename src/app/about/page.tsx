@@ -7,6 +7,7 @@ import { PageHero, Shell } from "@/components/Page";
 import { Process } from "@/components/Process";
 import { Stories } from "@/components/Stories";
 import { ButtonLink } from "@/components/ui";
+import { loadSchemaContext } from "@/lib/data";
 import { aboutGraph } from "@/lib/schema";
 import { site } from "@/lib/site";
 
@@ -27,9 +28,10 @@ const values = [
   { icon: "clock", title: "Clear updates", body: "You always know what is submitted, what is pending and what comes next." },
 ] as const;
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const ctx = await loadSchemaContext();
   return (
-    <Shell graph={aboutGraph(description)}>
+    <Shell graph={aboutGraph(description, ctx)}>
       <PageHero
         trail={[["About", "/about"]]}
         title={<>Study abroad, <span className="accent-line">guided by one team.</span></>}

@@ -1,21 +1,23 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { PostCard, PostCover } from "@/components/Blog";
 import { Icon } from "@/components/Icon";
 import { Match } from "@/components/Match";
-import { PageHero, Shell } from "@/components/Page";
+import { JsonLd, PageHero, PageSkeleton, Shell } from "@/components/Page";
 import { ButtonLink } from "@/components/ui";
-import { formatDate, latestPosts, postBySlug, posts, postText, type Block } from "@/lib/blog";
+import { formatDate, postText, type Block } from "@/lib/blog";
+import { getPost, getPosts } from "@/lib/data";
 import { postGraph } from "@/lib/schema";
 
-export function generateStaticParams() {
-  return posts.map((p) => ({ slug: p.slug }));
+export async function generateStaticParams() {
+  return (await getPosts()).map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const p = postBySlug(slug);
+  const p = await getPost(slug);
   if (!p) return {};
   const path = `/blog/${p.slug}`;
   return {
@@ -48,17 +50,19 @@ function Body({ blocks }: { blocks: Block[] }) {
   );
 }
 
-export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
+/* Reads the slug inside Suspense so the route's shell can regenerate after admin edits. */
+async function PostContent({ params }: Pick<PageProps<"/blog/[slug]">, "params">) {
   const { slug } = await params;
-  const post = postBySlug(slug);
+  const post = await getPost(slug);
   if (!post) notFound();
 
   const text = postText(post);
   const toc = post.body.filter((b): b is Extract<Block, { type: "h2" }> => b.type === "h2");
-  const related = latestPosts().filter((p) => p.slug !== post.slug).sort((a, b) => Number(b.category === post.category) - Number(a.category === post.category)).slice(0, 3);
+  const related = (await getPosts()).filter((p) => p.slug !== post.slug).sort((a, b) => Number(b.category === post.category) - Number(a.category === post.category)).slice(0, 3);
 
   return (
-    <Shell graph={postGraph(post, text.split(/\s+/).length)}>
+    <>
+      <JsonLd data={postGraph(post, text.split(/\s+/).length)} />
       <PageHero trail={[["Blog", "/blog"], [post.title, `/blog/${post.slug}`]]} title={post.title} lead={post.excerpt}>
         <p className="post-byline">
           <span className="post-byline__tag">{post.category}</span>
@@ -114,6 +118,16 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
       </section>
 
       <Match source={`blog:${post.slug}`} />
+    </>
+  );
+}
+
+export default function PostPage({ params }: PageProps<"/blog/[slug]">) {
+  return (
+    <Shell>
+      <Suspense fallback={<PageSkeleton />}>
+        <PostContent params={params} />
+      </Suspense>
     </Shell>
   );
 }

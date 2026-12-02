@@ -4,7 +4,8 @@ import { PostCard, PostCover } from "@/components/Blog";
 import { Icon } from "@/components/Icon";
 import { Match } from "@/components/Match";
 import { PageHero, Shell } from "@/components/Page";
-import { formatDate, latestPosts } from "@/lib/blog";
+import { formatDate } from "@/lib/blog";
+import { getPosts } from "@/lib/data";
 import { blogGraph } from "@/lib/schema";
 
 const description = "Study abroad guides from GAC: choosing a university, student visa files, bank solvency, English tests and timelines for students in Bangladesh.";
@@ -16,10 +17,11 @@ export const metadata: Metadata = {
   openGraph: { type: "website", url: "/blog", title: "Study abroad guides | GAC blog", description },
 };
 
-export default function BlogPage() {
-  const [featured, ...rest] = latestPosts();
+export default async function BlogPage() {
+  const all = await getPosts();
+  const [featured, ...rest] = all;
   return (
-    <Shell graph={blogGraph(description, latestPosts())}>
+    <Shell graph={blogGraph(description, all)}>
       <PageHero
         trail={[["Blog", "/blog"]]}
         title={<>Guides for studying <span className="accent-line">abroad.</span></>}

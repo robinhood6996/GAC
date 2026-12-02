@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Montserrat } from "next/font/google";
 import Script from "next/script";
+import { Suspense } from "react";
 import { ConsultModal } from "@/components/ConsultModal";
 import { site } from "@/lib/site";
 import "./globals.css";
@@ -78,7 +79,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         <a href="#main" className="skip">Skip to content</a>
         {children}
-        <ConsultModal />
+        {/* Reads the URL (usePathname), so it streams inside Suspense on dynamic routes. */}
+        <Suspense fallback={null}>
+          <ConsultModal />
+        </Suspense>
       </body>
     </html>
   );

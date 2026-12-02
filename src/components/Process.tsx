@@ -39,49 +39,84 @@ export function Process() {
   useEffect(() => {
     let raf = 0;
     let last = -1;
+    let at: number[] = [];
+    let stacking = false;
+    let target = 0; // where the scroll says the deck is, in "cards settled"
+    let shown = -1; // what is drawn; eases towards target so wheel steps glide instead of jump
+    let prev = 0;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-    const update = () => {
-      raf = 0;
+    const slots = () => Array.from(deckRef.current?.children ?? []) as HTMLElement[];
+
+    /* Layout reads happen only here (mount, resize), never per frame. */
+    const measure = () => {
       const deck = deckRef.current;
       if (!deck) return;
-      const slots = Array.from(deck.children) as HTMLElement[];
-      const stacking = slots[0] && getComputedStyle(slots[0]).position === "sticky";
-      setStacked(!!stacking);
+      const list = slots();
+      stacking = !!list[0] && getComputedStyle(list[0]).position === "sticky";
+      setStacked(stacking);
       if (!stacking) {
-        slots.forEach((s) => { const c = s.firstElementChild as HTMLElement; c.style.transform = ""; c.style.removeProperty("--cover"); });
+        list.forEach((s) => { const c = s.firstElementChild as HTMLElement; c.style.transform = ""; c.style.removeProperty("--cover"); });
         return;
       }
-      const at = settlePoints(deck);
+      at = settlePoints(deck);
+    };
+
+    const progress = () => {
+      const deck = deckRef.current;
+      if (!deck || !at.length) return 0;
       const scrolled = -deck.getBoundingClientRect().top;
-      // Continuous progress in "cards settled": 0 when card 1 sits on top, n-1 when the last one does.
       let p = 0;
       for (let i = 0; i < n - 1; i++) {
         if (scrolled >= at[i + 1]) p = i + 1;
         else { p = i + Math.max(0, (scrolled - at[i]) / (at[i + 1] - at[i])); break; }
       }
-      p = Math.min(Math.max(p, 0), n - 1);
+      return Math.min(Math.max(p, 0), n - 1);
+    };
 
-      const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      slots.forEach((slot, i) => {
+    const draw = (p: number) => {
+      slots().forEach((slot, i) => {
         const card = slot.firstElementChild as HTMLElement;
         const cover = Math.min(Math.max(p - i, 0), n - 1 - i);
-        card.style.transform = cover > 0 && !still ? `scale(${1 - cover * SHRINK})` : "";
-        card.style.setProperty("--cover", String(Math.min(cover, 1)));
+        card.style.transform = cover > 0.0005 && !still.matches ? `scale(${(1 - cover * SHRINK).toFixed(4)})` : "";
+        card.style.setProperty("--cover", Math.min(cover, 1).toFixed(3));
       });
       if (railRef.current) railRef.current.style.transform = `scaleY(${p / (n - 1)})`;
       if (lineRef.current) lineRef.current.style.transform = `scaleX(${p / (n - 1)})`;
-      const a = Math.min(Math.round(p), n - 1);
-      if (a !== last) { last = a; setActive(a); }
     };
 
-    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
-    onScroll();
+    const frame = (t: number) => {
+      raf = 0;
+      if (!stacking) return;
+      const dt = prev ? Math.min(t - prev, 64) : 16.7;
+      prev = t;
+      if (shown < 0 || still.matches) shown = target;
+      else shown += (target - shown) * (1 - Math.pow(1 - 0.16, dt / 16.7)); // frame-rate independent ease
+      if (Math.abs(target - shown) < 0.0008) shown = target;
+      draw(shown);
+      if (shown !== target) raf = requestAnimationFrame(frame);
+      else prev = 0;
+    };
+
+    const onScroll = () => {
+      if (!stacking) return;
+      target = progress();
+      const a = Math.min(Math.round(target), n - 1);
+      if (a !== last) { last = a; setActive(a); }
+      if (!raf) raf = requestAnimationFrame(frame);
+    };
+    const onResize = () => { measure(); onScroll(); };
+
+    onResize();
+    const ro = new ResizeObserver(onResize);
+    if (deckRef.current) ro.observe(deckRef.current);
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
+    window.addEventListener("resize", onResize);
     return () => {
       cancelAnimationFrame(raf);
+      ro.disconnect();
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      window.removeEventListener("resize", onResize);
     };
   }, [n]);
 

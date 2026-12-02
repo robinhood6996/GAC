@@ -1,19 +1,36 @@
 import Link from "next/link";
 import { toJsonLd } from "@/lib/schema";
 import { Footer } from "./Footer";
-import { Header } from "./Header";
+import { SiteHeader } from "./SiteHeader";
 import { Icon } from "./Icon";
 
 /* The frame every inner page shares: JSON-LD, the nav, main and the footer. */
-export function Shell({ graph, children }: { graph: Record<string, unknown>; children: React.ReactNode }) {
+export function Shell({ graph, children }: { graph?: Record<string, unknown>; children: React.ReactNode }) {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLd(graph) }} />
+      {graph && <JsonLd data={graph} />}
       <div id="top" />
-      <Header />
+      <SiteHeader />
       <main id="main">{children}</main>
       <Footer />
     </>
+  );
+}
+
+export function JsonLd({ data }: { data: Record<string, unknown> }) {
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLd(data) }} />;
+}
+
+/* While a page's own content streams in: the opening band in the shape of a page hero. */
+export function PageSkeleton() {
+  return (
+    <section className="page-hero" aria-busy="true" aria-label="Loading">
+      <div className="container page-hero__text">
+        <span className="skel" style={{ width: 220, height: 16 }} />
+        <span className="skel" style={{ width: "min(640px, 90%)", height: 56 }} />
+        <span className="skel" style={{ width: "min(520px, 80%)", height: 20 }} />
+      </div>
+    </section>
   );
 }
 

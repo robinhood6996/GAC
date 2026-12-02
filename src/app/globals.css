@@ -147,6 +147,13 @@
 
   /* ---------- Hero: original design helpers ---------- */
   .hero-og h1 { max-width: none; letter-spacing: -0.02em; }
+  /* Headline: each word eases in (staggered), then floats on its own offset rhythm. */
+  .hero-word { display: inline-block; will-change: transform, translate;
+    animation: hero-word-in 1s cubic-bezier(0.22, 1, 0.36, 1) calc(0.1s + var(--i, 0) * 0.09s) both,
+               hero-word-float 6s ease-in-out calc(1.2s + var(--i, 0) * -0.7s) infinite; }
+  @keyframes hero-word-in { from { opacity: 0; transform: translateY(0.45em) rotate(3deg) scale(0.96); filter: blur(8px); } to { opacity: 1; transform: none; filter: blur(0); } }
+  @keyframes hero-word-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -0.14em; } }
+  @media (prefers-reduced-motion: reduce) { .hero-word { animation: none; } }
   .hero-og .dot-grid { background-image: radial-gradient(var(--color-sky-300) 1.2px, transparent 1.3px); background-size: 22px 22px; }
   .hero-og .dash-path { fill: none; stroke: var(--color-blue-400); stroke-width: 2; stroke-dasharray: 6 8; animation: dash 2.2s linear infinite; }
   .hero-og .nudge { transition: transform 0.25s; }
@@ -209,7 +216,7 @@
   /* The deck */
   .deck { grid-column: 1 / -1; display: flex; flex-direction: column; gap: var(--space-lg); margin: 0; padding: 0; list-style: none; }
   .deck__slot { list-style: none; }
-  .step-card { position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: 28px; background: var(--color-card); color: var(--color-ink); box-shadow: 0 30px 60px -30px color-mix(in oklab, var(--color-shade) 55%, transparent), 0 0 0 1px color-mix(in oklab, var(--color-white) 90%, transparent); transform-origin: 50% 0; }
+  .step-card { position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: 28px; background: var(--color-card); color: var(--color-ink); box-shadow: 0 30px 60px -30px color-mix(in oklab, var(--color-shade) 55%, transparent), 0 0 0 1px color-mix(in oklab, var(--color-white) 90%, transparent); transform-origin: 50% 0; will-change: transform; backface-visibility: hidden; }
   .step-card::after { content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; background: var(--color-field); opacity: calc(var(--cover, 0) * 0.16); pointer-events: none; }
   .step-card__media { position: relative; z-index: 1; flex-shrink: 0; height: 132px; background: radial-gradient(120% 140% at 50% -20%, var(--color-field-3), var(--color-field-2) 70%); }
   .step-card__brand { position: absolute; left: var(--space-lg); top: var(--space-md); display: flex; align-items: center; gap: var(--space-xs); color: var(--color-field-ink); font: 800 1.25rem/1 var(--font-display); }
@@ -433,6 +440,9 @@
   .field { display: flex; flex-direction: column; gap: var(--space-xs); font-size: var(--text-sm); font-weight: 600; }
   .field input { min-height: 52px; padding: 0 var(--space-md); border: 1px solid var(--color-muted); border-radius: var(--radius-input); background: var(--color-card); color: var(--color-ink); font: 400 var(--text-md)/1 var(--font-body); outline: 2px solid transparent; outline-offset: -3px; }
   .field input::placeholder { color: var(--color-muted); }
+  .field--wide { grid-column: 1 / -1; }
+  .field__hint { color: var(--color-muted); font-weight: 400; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   .field input:hover { border-color: var(--color-ink-2); }
   .field input:focus-visible { outline-color: var(--color-focus); }
   .field input:disabled { opacity: 0.55; cursor: not-allowed; }
@@ -531,6 +541,10 @@
   .slab__drawer-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
   .slab__drawer-toggle:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
   .slab__drawer .slab__drawer-sub li a { display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-sm) 0 var(--space-sm) var(--space-md); font: 500 var(--text-md)/1.3 var(--font-body); color: var(--color-field-muted); }
+
+  .skel { display: block; border-radius: 8px; background: linear-gradient(90deg, var(--color-sky-100), var(--color-sky-150), var(--color-sky-100)); background-size: 200% 100%; animation: skel 1.2s linear infinite; }
+  @keyframes skel { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+  @media (prefers-reduced-motion: reduce) { .skel { animation: none; } }
 
   /* Page hero */
   .page-hero { position: relative; isolation: isolate; overflow: hidden; padding-block: var(--space-2xl); background: linear-gradient(180deg, var(--color-sky-50), var(--color-sky-100)); }

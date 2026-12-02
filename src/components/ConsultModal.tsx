@@ -35,6 +35,8 @@ export function ConsultModal() {
 
   const close = () => ref.current?.close();
 
+  if (pathname.startsWith("/admin")) return null;
+
   return (
     <>
       <button type="button" className="consult-fab" data-consult="">

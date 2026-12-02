@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { servicePath, services, serviceTrust } from "@/lib/content";
+import { servicePath, serviceTrust } from "@/lib/content";
+import type { ServiceItem } from "@/lib/types";
 import { Icon } from "./Icon";
 
 /*
@@ -10,7 +11,7 @@ import { Icon } from "./Icon";
  * with script one panel shows, and a #service-id link opens its own panel.
  * The illustration on the right is decorative and redraws its front card per service.
  */
-export function Services() {
+export function Services({ services }: { services: ServiceItem[] }) {
   const [active, setActive] = useState(0);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -22,7 +23,7 @@ export function Services() {
     fromHash();
     window.addEventListener("hashchange", fromHash);
     return () => window.removeEventListener("hashchange", fromHash);
-  }, []);
+  }, [services]);
 
   const onKey = (e: React.KeyboardEvent, i: number) => {
     const n = services.length;

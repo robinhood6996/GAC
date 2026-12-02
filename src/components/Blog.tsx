@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { formatDate, latestPosts, type Post } from "@/lib/blog";
+import { formatDate, type Post } from "@/lib/blog";
+import { getPosts } from "@/lib/data";
 import { Icon } from "./Icon";
 
 /* A post's cover: the photo under a navy shade, with the post's icon tile and category on top. */
@@ -45,8 +46,8 @@ export function PostCard({ post, headingLevel = 3 }: { post: Post; headingLevel?
 }
 
 /* Home-page section: the three newest guides. */
-export function BlogSection() {
-  const list = latestPosts(3);
+export async function BlogSection() {
+  const list = (await getPosts()).slice(0, 3);
   return (
     <section id="blog" aria-labelledby="blog-title" className="section blog-home">
       <div className="container grid12 blog-home__grid">

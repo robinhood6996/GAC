@@ -7,7 +7,8 @@ import { Icon } from "@/components/Icon";
 import { Match } from "@/components/Match";
 import { PageHero, Shell } from "@/components/Page";
 import { destinations } from "@/lib/content";
-import { countries, countryPath, factors, hubSteps, reasons } from "@/lib/destinations";
+import { loadSchemaContext } from "@/lib/data";
+import { countryPath, factors, hubSteps, reasons } from "@/lib/destinations";
 import { destinationsGraph } from "@/lib/schema";
 
 const description =
@@ -20,16 +21,18 @@ export const metadata: Metadata = {
   openGraph: { type: "website", url: "/destinations", title: "Study abroad destinations | GAC", description, images: [{ url: "/images/destinations/australia.jpg" }] },
 };
 
-export default function DestinationsPage() {
+export default async function DestinationsPage() {
+  const ctx = await loadSchemaContext();
+  const { countries } = ctx;
   const featuredCodes = new Set(countries.map((c) => c.code));
   const more = destinations.filter((d) => !featuredCodes.has(d.code));
 
   return (
-    <Shell graph={destinationsGraph(description)}>
+    <Shell graph={destinationsGraph(description, ctx)}>
       <PageHero
         trail={[["Destinations", "/destinations"]]}
         title={<>Choose where you <span className="accent-line">study next.</span></>}
-        lead="Sixteen countries, one honest comparison. Explore the most popular destinations for students from Bangladesh, then let a counsellor match you to the right one."
+        lead="Eighteen countries, one honest comparison. Explore the most popular destinations for students from Bangladesh, then let a counsellor match you to the right one."
       >
         <div className="page-hero__actions">
           <ConsultLink>Get a free profile assessment</ConsultLink>

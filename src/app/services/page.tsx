@@ -5,9 +5,9 @@ import { Match } from "@/components/Match";
 import { PageHero, Shell } from "@/components/Page";
 import { Process } from "@/components/Process";
 import { ButtonLink } from "@/components/ui";
-import { servicePath, services } from "@/lib/content";
+import { servicePath } from "@/lib/content";
+import { loadSchemaContext } from "@/lib/data";
 import { servicesGraph } from "@/lib/schema";
-import { serviceDetails } from "@/lib/service-details";
 
 const description =
   "University matchmaking and admission, student visa processing, bank support, documents support and visa fee payment for students in Bangladesh.";
@@ -19,9 +19,11 @@ export const metadata: Metadata = {
   openGraph: { type: "website", url: "/services", title: "Study abroad services | GAC", description },
 };
 
-export default function ServicesPage() {
+export default async function ServicesPage() {
+  const ctx = await loadSchemaContext();
+  const { services } = ctx;
   return (
-    <Shell graph={servicesGraph(description)}>
+    <Shell graph={servicesGraph(description, ctx)}>
       <PageHero
         trail={[["Services", "/services"]]}
         title={<>Admission, visa, FD <span className="accent-line">and fees.</span></>}
@@ -40,7 +42,7 @@ export default function ServicesPage() {
               <li key={s.id} className={`svc-card ${i === 0 ? "svc-card--lead" : ""}`}>
                 <span className="svc-card__icon"><Icon name={s.icon} size={28} /></span>
                 <h3><Link href={servicePath(s.id)} className="svc-card__link">{s.title}</Link></h3>
-                <p>{serviceDetails[s.id]?.headline ?? s.summary}</p>
+                <p>{s.detail?.headline ?? s.summary}</p>
                 <ul className="svc-card__points">
                   {s.points.map((p, k) => (
                     <li key={p}><Icon name={s.pointIcons[k] ?? "check"} size={18} />{p}</li>
