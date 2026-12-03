@@ -625,6 +625,14 @@
   .svc-other:hover { border-color: var(--color-signal-2); transform: translateY(-2px); }
   .svc-other:active { transform: translateY(1px); }
   .svc-other:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+  .visa-docs { padding-block: clamp(var(--space-2xl), 6vw, var(--space-3xl)); }
+  .visa-docs .grid12 { row-gap: var(--space-lg); }
+  .visa-docs__head { grid-column: 1 / -1; display: flex; flex-direction: column; gap: var(--space-sm); max-width: 62ch; }
+  .visa-docs__grid { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: var(--space-md); align-items: start; }
+  .visa-docs__group { display: flex; flex-direction: column; gap: var(--space-md); padding: var(--space-xl); border: 1px solid var(--color-rule); border-radius: 24px; background: var(--color-card); }
+  .visa-docs__group h3 { display: flex; align-items: center; gap: var(--space-sm); font-size: var(--text-lg); }
+  .visa-docs__group h3 svg { flex-shrink: 0; color: var(--color-signal); }
+  .visa-docs__note { grid-column: 1 / -1; max-width: 75ch; color: var(--color-muted); }
   @media (min-width: 64rem) {
     .svc-split__col { grid-column: 1 / span 6; }
     .svc-split__col--card { grid-column: 7 / span 6; }

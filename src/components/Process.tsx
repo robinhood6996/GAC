@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { steps } from "@/lib/content";
+import type { IconName } from "@/lib/types";
 import { Icon } from "./Icon";
 
 const SHRINK = 0.05; // how much a card shrinks for every card stacked over it
@@ -28,7 +28,10 @@ function settlePoints(deck: HTMLElement) {
   });
 }
 
-export function Process() {
+export type ProcessStep = { title: string; icon: IconName; spot: IconName; body: string; items: string[]; image?: string };
+export type ProcessHead = { eyebrow: string; titleLead: string; titleMiddle: string; titleAccent: string; lead: string };
+
+export function ProcessDeck({ steps, head }: { steps: ProcessStep[]; head: ProcessHead }) {
   const n = steps.length;
   const [active, setActive] = useState(0);
   const [stacked, setStacked] = useState(true);
@@ -139,11 +142,11 @@ export function Process() {
       <div className="container grid12 process">
         <div className="process__side">
           <div className="head-block">
-            <span className="svc__eyebrow"><Icon name="cap" size={18} />Our process</span>
+            <span className="svc__eyebrow"><Icon name="cap" size={18} />{head.eyebrow}</span>
             <h2 id="process-title">
-              From first chat <span className="proc__line">to <span className="svc__accent proc__accent">campus.</span></span>
+              {head.titleLead} <span className="proc__line">{head.titleMiddle} <span className="svc__accent proc__accent">{head.titleAccent}</span></span>
             </h2>
-            <p className="lead">Six steps, one counsellor, and you always know which one you are on.</p>
+            <p className="lead">{head.lead}</p>
           </div>
 
           {/* Desktop: the step list, numbered on a rail. */}

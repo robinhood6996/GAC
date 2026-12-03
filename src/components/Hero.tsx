@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Fragment, type CSSProperties } from "react";
-import { getContact, getStats } from "@/lib/data";
+import { getContact, getContent, getStats } from "@/lib/data";
+import { fill } from "@/lib/site-content";
 import { CountUp } from "./CountUp";
 import { Icon } from "./Icon";
 
@@ -13,8 +14,8 @@ const matches = [
 
 /* Each word eases in, then floats on its own slow rhythm. */
 function Words({ text, from }: { text: string; from: number }) {
-  return text.split(" ").map((w, i) => (
-    <Fragment key={w}>
+  return text.split(/\s+/).filter(Boolean).map((w, i) => (
+    <Fragment key={i}>
       {i > 0 && " "}
       <span aria-hidden className="hero-word" style={{ "--i": from + i } as CSSProperties}>{w}</span>
     </Fragment>
@@ -22,7 +23,9 @@ function Words({ text, from }: { text: string; from: number }) {
 }
 
 export async function Hero() {
-  const [stats, contact] = await Promise.all([getStats(), getContact()]);
+  const [stats, contact, hero] = await Promise.all([getStats(), getContact(), getContent("home")]);
+  const lead = hero.titleLead.trim();
+  const leadWords = lead ? lead.split(/\s+/).length : 0;
   return (
     <section aria-labelledby="hero-title" className="hero-og relative overflow-hidden bg-mist">
       <div aria-hidden className="dot-grid absolute inset-0 opacity-70" />
@@ -32,17 +35,16 @@ export async function Hero() {
         <div className="flex flex-col gap-8">
           <span className="inline-flex animate-fade-up items-center gap-2.5 self-start rounded-full border border-hero-line bg-white py-2.5 pl-3 pr-5 text-base font-semibold text-brand">
             <span className="h-3 w-3 animate-pulse-ring rounded-full bg-green-500" />
-            Admissions open for {contact.nextIntake}
+            {fill(hero.badge, { intake: contact.nextIntake })}
           </span>
 
-          <h1 id="hero-title" aria-label="Your perfect university, matched to you." className="hero-title text-[clamp(42px,4.5vw,80px)] font-extrabold leading-[1.04] text-navy">
-            <Words text="Your perfect university," from={0} />{" "}
-            <span className="text-sky"><Words text="matched to you." from={3} /></span>
+          <h1 id="hero-title" aria-label={`${hero.titleLead} ${hero.titleAccent}`.trim()} className="hero-title text-[clamp(42px,4.5vw,80px)] font-extrabold leading-[1.04] text-navy">
+            {lead && <Words text={lead} from={0} />}{" "}
+            <span className="text-sky"><Words text={hero.titleAccent.trim()} from={leadWords} /></span>
           </h1>
 
           <p id="hero-summary" className="max-w-[640px] animate-fade-up text-[19px] leading-relaxed text-body lg:text-[22px] [animation-delay:.18s]">
-            GAC matches your grades, goals and budget with universities around the world, then handles admission, visa, bank and document
-            support until you board the plane.
+            {hero.summary}
           </p>
 
           <div className="flex animate-fade-up flex-wrap gap-3.5 [animation-delay:.3s]">
@@ -50,14 +52,14 @@ export async function Hero() {
               href="#match"
               className="group inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-full bg-brand px-8 py-3 text-lg font-semibold text-white shadow-hero-cta transition-[background-color,transform] hover:-translate-y-0.5 hover:bg-brand-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-focus)]"
             >
-              Find my university
+              {hero.primaryCta}
               <Icon name="arrow" size={20} className="nudge" />
             </Link>
             <Link
               href="#process"
               className="inline-flex min-h-[52px] items-center justify-center rounded-full border border-line-strong bg-white px-8 py-3 text-lg font-semibold text-navy transition-[border-color,transform] hover:-translate-y-0.5 hover:border-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-focus)]"
             >
-              See how it works
+              {hero.secondaryCta}
             </Link>
           </div>
 

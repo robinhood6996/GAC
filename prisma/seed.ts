@@ -1,7 +1,8 @@
 /**
  * Seeds the database with the site's built-in content and the first admin.
  *   npx prisma db seed
- * Content is only written where the table is empty, so re-running never overwrites edits.
+ * Content is only written where the table is empty, so re-running never overwrites edits
+ * (except the one-off renames in applyRenames).
  * The admin comes from ADMIN_EMAIL / ADMIN_PASSWORD / ADMIN_NAME; without a password,
  * a random one is generated and printed once.
  */
@@ -12,7 +13,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
 import { posts } from "../src/lib/blog";
 import { faqs, services, stats } from "../src/lib/content";
-import { countries } from "../src/lib/destinations";
+import { countries, visaDocuments, visaDocumentsIntro } from "../src/lib/destinations";
 import { serviceDetails } from "../src/lib/service-details";
 import { site } from "../src/lib/site";
 
@@ -24,7 +25,45 @@ async function hash(pw: string) {
   return `scrypt$${salt.toString("base64")}$${(await scrypt(pw, salt, 64)).toString("base64")}`;
 }
 
+/**
+ * One-off content renames. "Bank support" became "Financial document review" because GAC
+ * never arranges funds or bank documents. These rows are replaced with the built-in versions,
+ * so this deliberately overwrites any admin edits to the old service, post and FAQ.
+ */
+async function applyRenames() {
+  const oldService = await db.service.findUnique({ where: { slug: "bank-support" } });
+  if (oldService) {
+    const s = services.find((x) => x.id === "financial-document-review")!;
+    const { id, ...rest } = s;
+    await db.service.update({
+      where: { slug: "bank-support" },
+      data: { slug: id, data: { ...rest, detail: serviceDetails[id] } },
+    });
+    console.log("renamed service: bank-support -> financial-document-review");
+  }
+  const oldPost = await db.post.findUnique({ where: { slug: "bank-solvency-and-fd-explained" } });
+  if (oldPost) {
+    const p = posts.find((x) => x.slug === "proof-of-funds-for-student-visa")!;
+    await db.post.update({
+      where: { slug: "bank-solvency-and-fd-explained" },
+      data: { slug: p.slug, title: p.title, excerpt: p.excerpt, icon: p.icon, body: p.body },
+    });
+    console.log("renamed post: bank-solvency-and-fd-explained -> proof-of-funds-for-student-visa");
+  }
+  const faq = faqs.find((f) => f.q.startsWith("What does GAC's financial document review"))!;
+  const { count } = await db.faq.updateMany({
+    where: { question: "What does GAC's bank support include?" },
+    data: { question: faq.q, answer: faq.a },
+  });
+  if (count) console.log("renamed FAQ: bank support");
+  for (const f of faqs) {
+    const r = await db.faq.updateMany({ where: { question: f.q, answer: { contains: "bank documents" } }, data: { answer: f.a } });
+    if (r.count) console.log(`updated FAQ wording: ${f.q}`);
+  }
+}
+
 async function main() {
+  await applyRenames();
   if ((await db.service.count()) === 0) {
     await db.service.createMany({
       data: services.map((s, i) => {
@@ -65,12 +104,17 @@ async function main() {
       key: "site",
       value: {
         phone: site.phone, whatsapp: site.whatsapp, email: site.email, streetAddress: site.address.streetAddress,
-        openingHoursLabel: site.openingHoursLabel, nextIntake: site.nextIntake, sameAs: [...site.sameAs],
+        openingHoursLabel: site.openingHoursLabel, openingHours: site.openingHours, nextIntake: site.nextIntake, sameAs: [...site.sameAs],
         notifyEmails: process.env.ADMIN_EMAIL ? [process.env.ADMIN_EMAIL] : [],
       },
     },
   });
   await db.setting.upsert({ where: { key: "stats" }, update: {}, create: { key: "stats", value: stats } });
+  await db.setting.upsert({
+    where: { key: "visaDocuments" },
+    update: {},
+    create: { key: "visaDocuments", value: { intro: visaDocumentsIntro, groups: visaDocuments } },
+  });
 
   const email = (process.env.ADMIN_EMAIL ?? "").trim().toLowerCase();
   if (email && !(await db.user.findUnique({ where: { email } }))) {

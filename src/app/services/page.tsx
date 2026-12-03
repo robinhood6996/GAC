@@ -3,31 +3,31 @@ import Link from "next/link";
 import { Icon } from "@/components/Icon";
 import { Match } from "@/components/Match";
 import { PageHero, Shell } from "@/components/Page";
-import { Process } from "@/components/Process";
+import { Process } from "@/components/ProcessSection";
 import { ButtonLink } from "@/components/ui";
 import { servicePath } from "@/lib/content";
-import { loadSchemaContext } from "@/lib/data";
+import { getContent, loadSchemaContext } from "@/lib/data";
 import { servicesGraph } from "@/lib/schema";
 
-const description =
-  "University matchmaking and admission, student visa processing, bank support, documents support and visa fee payment for students in Bangladesh.";
-
-export const metadata: Metadata = {
-  title: "Study abroad services",
-  description,
-  alternates: { canonical: "/services" },
-  openGraph: { type: "website", url: "/services", title: "Study abroad services | GAC", description },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { servicesDescription: description } = await getContent("seo");
+  return {
+    title: "Study abroad services",
+    description,
+    alternates: { canonical: "/services" },
+    openGraph: { type: "website", url: "/services", title: "Study abroad services | GAC", description },
+  };
+}
 
 export default async function ServicesPage() {
-  const ctx = await loadSchemaContext();
+  const [ctx, pages] = await Promise.all([loadSchemaContext(), getContent("pages")]);
   const { services } = ctx;
   return (
-    <Shell graph={servicesGraph(description, ctx)}>
+    <Shell graph={servicesGraph(ctx.seo.servicesDescription, ctx)}>
       <PageHero
         trail={[["Services", "/services"]]}
-        title={<>Admission, visa, FD <span className="accent-line">and fees.</span></>}
-        lead="Use GAC end to end, or pick only the help you need. Every service starts with a free consultation."
+        title={<>{pages.servicesTitle} <span className="accent-line">{pages.servicesAccent}</span></>}
+        lead={pages.servicesLead}
       >
         <div className="page-hero__actions">
           <ButtonLink consult href="/#match">Book a free consultation</ButtonLink>

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ICON_CHOICES } from "@/lib/types";
 import { Icon } from "../Icon";
 
-export type Column = { key: string; label: string; type?: "text" | "textarea" | "icon" };
+export type Column = { key: string; label: string; type?: "text" | "textarea" | "icon"; rows?: number };
 type Row = Record<string, string>;
 
 /*
@@ -32,7 +32,7 @@ export function RowsField({
   const set = (i: number, k: string, v: string) => setRows((r) => r.map((row, j) => (j === i ? { ...row, [k]: v } : row)));
   const move = (i: number, d: -1 | 1) => setRows((r) => { const n = [...r]; const t = n[i + d]; n[i + d] = n[i]; n[i] = t; return n; });
   const empty = () => Object.fromEntries(columns.map((c) => [c.key, c.type === "icon" ? "check" : ""]));
-  const cols = columns.length >= 3 ? "3" : columns.length === 2 ? "2" : "1";
+  const cols = columns.length > 3 ? "2" : columns.length === 3 ? "3" : columns.length === 2 ? "2" : "1";
 
   return (
     <fieldset className="adm-field adm-span-all" style={{ border: 0, padding: 0, margin: 0 }}>
@@ -58,7 +58,7 @@ export function RowsField({
                   <label key={c.key} className="adm-field" htmlFor={id}>
                     <small>{c.label}</small>
                     {c.type === "textarea" ? (
-                      <textarea id={id} className="adm-textarea" rows={3} value={row[c.key] ?? ""} onChange={(e) => set(i, c.key, e.target.value)} />
+                      <textarea id={id} className="adm-textarea" rows={c.rows ?? 3} value={row[c.key] ?? ""} onChange={(e) => set(i, c.key, e.target.value)} />
                     ) : (
                       <input id={id} className="adm-input" value={row[c.key] ?? ""} onChange={(e) => set(i, c.key, e.target.value)} />
                     )}

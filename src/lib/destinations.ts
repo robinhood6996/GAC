@@ -404,7 +404,7 @@ export const countries: Country[] = [
     subjects: ["Electrical and electronic engineering", "Computer science", "Materials science", "Business", "Korean studies", "Biotechnology"],
     universities: ["Seoul National University", "KAIST", "Yonsei University", "Korea University", "POSTECH", "Sungkyunkwan University"],
     budget: ["Tuition, set by each university", "Dormitory or rented housing, highest in Seoul", "National health insurance", "Visa fee and document legalisation", "Flights and first-month setup"],
-    visa: { name: "South Korean D-2 student visa", steps: ["Receive your admission letter and certificate of admission", "Legalise your academic documents", "Prepare your bank statement", "Apply at the Korean Embassy in Dhaka", "Register for your residence card after arrival"] },
+    visa: { name: "South Korean D-2 student visa", steps: ["Receive your admission letter and certificate of admission", "Legalise your academic documents", "Prepare your proof of funds", "Apply at the Korean Embassy in Dhaka", "Register for your residence card after arrival"] },
     work: "D-2 students can work part-time with permission, within limits that depend on language level and study progress, and graduates can apply for a job-seeking visa. Confirm the current rules with us.",
     faqs: [
       { q: "Do I need to speak Korean?", a: "Not for English-taught programmes, but a TOPIK score helps daily life, part-time work and some scholarships. Many students take a Korean language course first." },
@@ -477,7 +477,59 @@ export const countries: Country[] = [
   },
 ];
 
-export const countryBySlug = (slug: string) => countries.find((c) => c.slug === slug);
+/**
+ * Documents for a student visa file, shown on every country page. GAC's standard checklist.
+ * Editable in Admin > Destinations; these are the built-in defaults.
+ */
+export type VisaDocGroup = { icon: IconName; title: string; items: string[] };
+export type VisaDocuments = { intro: string; groups: VisaDocGroup[] };
+
+export const visaDocumentsIntro =
+  "Our standard checklist. Some items depend on your situation, such as business papers or a study gap explanation, and your counsellor confirms the exact list for your embassy.";
+
+export const visaDocuments: VisaDocGroup[] = [
+  {
+    icon: "userCheck",
+    title: "Personal and contact",
+    items: [
+      "Passport",
+      "National ID (NID)",
+      "Birth certificate",
+      "Email address and phone number",
+      "Police clearance certificate (PCC)",
+      "Health certificate",
+    ],
+  },
+  {
+    icon: "cap",
+    title: "Study and application",
+    items: [
+      "Offer letter",
+      "Statement of purpose (SOP)",
+      "IELTS or other English test result",
+      "Study gap explanation, if you have a gap",
+      "Refusal history and documents, if any",
+      "Educational agent details",
+    ],
+  },
+  {
+    icon: "users",
+    title: "Sponsor and finances",
+    items: [
+      "Evidence of family income",
+      "Evidence of business",
+      "Business deed",
+      "Evidence of rental property ownership and income",
+      "Bank statement and solvency certificate, from your family's own bank",
+      "Deposit explanation",
+      "Identity documents of the sponsor",
+      "Evidence of relationship between student and financial guarantor",
+      "Relationship evidence (family certificate)",
+    ],
+  },
+];
+
+export const countryBySlug =(slug: string) => countries.find((c) => c.slug === slug);
 export const countryPath = (slug: string) => `/destinations/${slug}`;
 
 /** Hub-page content: reasons, factors and steps, written for GAC. */

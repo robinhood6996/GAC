@@ -15,7 +15,7 @@ export const site = {
   language: "en-BD",
   tagline: "Your perfect university, matched to you.",
   description:
-    "GAC is a study abroad consultancy in Bangladesh. We match students with the right universities in the UK, USA, Canada, Australia, Germany and Europe, then handle admission, student visa, bank solvency, documents and visa fee payment.",
+    "GAC is a study abroad consultancy in Bangladesh. We match students with the right universities in the UK, USA, Canada, Australia, Germany and Europe, then handle admission, student visa, financial document review, documents support and visa fee payment.",
   phone: "", // e.g. "+8801XXXXXXXXX"
   whatsapp: "", // digits only, e.g. "8801XXXXXXXXX"
   email: "", // e.g. "info@gac.com.bd"

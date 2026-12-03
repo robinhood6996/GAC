@@ -4,17 +4,19 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
-import { navLinks } from "@/lib/content";
 import { site } from "@/lib/site";
 import type { IconName } from "@/lib/types";
 import { Flag } from "./Flag";
 import { Icon } from "./Icon";
 
 export type NavItem = { href: string; title: string; note: string; icon?: IconName; flag?: string };
+export type NavLinkItem = { href: string; label: string; menu?: "services" | "destinations" };
 export type HeaderProps = {
   services: NavItem[];
   destinations: NavItem[];
   contact: { phone: string; email: string; streetAddress: string };
+  navLinks: NavLinkItem[];
+  ctaLabel: string;
 };
 type Menu = { id: string; items: NavItem[]; all: { href: string; label: string } };
 
@@ -35,7 +37,7 @@ function HeaderWithPath(props: HeaderProps) {
   return <HeaderView {...props} pathname={usePathname()} />;
 }
 
-function HeaderView({ services, destinations, contact, pathname }: HeaderProps & { pathname: string }) {
+function HeaderView({ services, destinations, contact, navLinks, ctaLabel, pathname }: HeaderProps & { pathname: string }) {
   const MENUS: Record<"services" | "destinations", Menu> = {
     services: { id: "services-menu", items: services, all: { href: "/services", label: "See all services" } },
     destinations: { id: "destinations-menu", items: destinations, all: { href: "/destinations", label: "See all destinations" } },
@@ -160,7 +162,7 @@ function HeaderView({ services, destinations, contact, pathname }: HeaderProps &
           </nav>
 
           <div className="slab__actions">
-            <Link href="/#match" data-consult="" className="btn btn--quiet slab__cta">Book a free consultation</Link>
+            <Link href="/#match" data-consult="" className="btn btn--quiet slab__cta">{ctaLabel}</Link>
             <button
               type="button"
               className="slab__menu"
@@ -210,7 +212,7 @@ function HeaderView({ services, destinations, contact, pathname }: HeaderProps &
                 );
               })}
             </ul>
-            <Link href="/#match" data-consult="" onClick={() => setOpen(false)} className="btn">Book a free consultation</Link>
+            <Link href="/#match" data-consult="" onClick={() => setOpen(false)} className="btn">{ctaLabel}</Link>
           </nav>
         )}
       </header>

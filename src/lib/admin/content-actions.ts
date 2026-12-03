@@ -5,7 +5,8 @@ import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { TAGS } from "@/lib/data";
 import { db } from "@/lib/db";
-import type { Country, ServiceItem, SiteSettings, Stat } from "@/lib/types";
+import { contentKey, isSectionId, sections } from "@/lib/site-content";
+import { ICON_CHOICES, type Country, type IconName, type ServiceItem, type SiteSettings, type Stat, type VisaDocuments } from "@/lib/types";
 import { readingMinutes, textToBlocks } from "./blocks";
 import { resolveImage, storeUpload } from "./media";
 import { bool, fail, json, lines, ok, slugify, str, type FormState } from "./state";
@@ -187,6 +188,73 @@ export async function saveFaqs(_prev: FormState, fd: FormData): Promise<FormStat
   });
 }
 
+/* ---------------- Site content sections (generic editor, see site-content.ts) ---------------- */
+const splitLines = (v: unknown) => String(v ?? "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+
+export async function saveContent(id: string, _prev: FormState, fd: FormData): Promise<FormState> {
+  await requireUser();
+  return guard(async () => {
+    if (!isSectionId(id)) return fail("Unknown section.");
+    const section = sections[id];
+    const value: Record<string, unknown> = {};
+    for (const group of section.groups) {
+      for (const f of group.fields) {
+        if (f.type === "text") value[f.key] = str(fd, f.key, 400);
+        else if (f.type === "textarea") value[f.key] = str(fd, f.key, 4000);
+        else if (f.type === "lines") value[f.key] = lines(fd, f.key).slice(0, 60);
+        else if (f.type === "image") value[f.key] = await resolveImage(fd, f.key, str(fd, `${f.key}Alt`, 300));
+        else if (f.type === "rows") {
+          value[f.key] = json<Row[]>(fd, f.key, [])
+            .slice(0, f.max ?? 30)
+            .map((r) =>
+              Object.fromEntries(
+                f.columns.map((c) => {
+                  const raw = r[c.key];
+                  if (c.type === "lines") return [c.key, splitLines(raw).slice(0, 40)];
+                  if (c.type === "icon") return [c.key, ICON_CHOICES.includes(raw as IconName) ? raw : "check"];
+                  return [c.key, String(raw ?? "").trim().slice(0, c.type === "textarea" ? 2000 : 300)];
+                }),
+              ),
+            )
+            .filter((r) => f.columns.some((c) => c.type !== "icon" && (Array.isArray(r[c.key]) ? r[c.key].length > 0 : Boolean(r[c.key]))));
+        }
+      }
+    }
+    await db.setting.upsert({ where: { key: contentKey(id) }, update: { value: value as object }, create: { key: contentKey(id), value: value as object } });
+    updateTag(contentKey(id));
+    return ok(`${section.title} saved. The website is updated.`);
+  });
+}
+
+/** Drop the saved copy so the section shows its built-in defaults again. */
+export async function resetContent(id: string) {
+  await requireUser("ADMIN");
+  if (!isSectionId(id)) return;
+  await db.setting.deleteMany({ where: { key: contentKey(id) } });
+  updateTag(contentKey(id));
+  refresh();
+}
+
+/* ---------------- Visa documents checklist (every country page) ---------------- */
+export async function saveVisaDocuments(_prev: FormState, fd: FormData): Promise<FormState> {
+  await requireUser();
+  return guard(async () => {
+    const groups = json<Row[]>(fd, "groups", [])
+      .map((r) => ({
+        icon: (r.icon || "file") as VisaDocuments["groups"][number]["icon"],
+        title: (r.title ?? "").trim().slice(0, 80),
+        items: (r.items ?? "").split("\n").map((l) => l.trim()).filter(Boolean).slice(0, 40),
+      }))
+      .filter((g) => g.title && g.items.length);
+    if (!groups.length) return fail("Add at least one group with a title and one document.");
+    const value: VisaDocuments = { intro: str(fd, "intro", 600), groups };
+    await db.setting.upsert({ where: { key: "visaDocuments" }, update: { value }, create: { key: "visaDocuments", value } });
+    updateTag(TAGS.visaDocs);
+    const n = groups.reduce((t, g) => t + g.items.length, 0);
+    return ok(`Saved ${n} documents in ${groups.length} groups. Every country page is updated.`);
+  });
+}
+
 /* ---------------- Settings ---------------- */
 export async function saveSettings(_prev: FormState, fd: FormData): Promise<FormState> {
   await requireUser();
@@ -200,6 +268,7 @@ export async function saveSettings(_prev: FormState, fd: FormData): Promise<Form
       email: str(fd, "email", 160),
       streetAddress: str(fd, "streetAddress", 200),
       openingHoursLabel: str(fd, "openingHoursLabel", 120),
+      openingHours: str(fd, "openingHours", 120),
       nextIntake: str(fd, "nextIntake", 60),
       sameAs: lines(fd, "sameAs").filter((u) => /^https?:\/\//.test(u)),
       notifyEmails: notify,

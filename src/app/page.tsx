@@ -6,14 +6,22 @@ import { Footer } from "@/components/Footer";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Hero } from "@/components/Hero";
 import { Match } from "@/components/Match";
-import { Process } from "@/components/Process";
+import { Process } from "@/components/ProcessSection";
 import { Services } from "@/components/Services";
 import { Stories } from "@/components/Stories";
-import { loadSchemaContext } from "@/lib/data";
+import { getContent, getTokens, loadSchemaContext } from "@/lib/data";
+import { fill } from "@/lib/site-content";
 import { homeGraph, toJsonLd } from "@/lib/schema";
 
 export default async function Home() {
-  const ctx = await loadSchemaContext();
+  const [ctx, sec, tokens] = await Promise.all([loadSchemaContext(), getContent("homeSections"), getTokens()]);
+  const servicesHead = {
+    eyebrow: sec.servicesEyebrow,
+    title: sec.servicesTitle,
+    accent: sec.servicesAccent,
+    lead: sec.servicesLead,
+    trust: sec.trust.map((t) => ({ ...t, label: fill(t.label, tokens) })),
+  };
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLd(homeGraph(ctx)) }} />
@@ -23,7 +31,7 @@ export default async function Home() {
         <Hero />
         <About />
         <Process />
-        <Services services={ctx.services} />
+        <Services services={ctx.services} head={servicesHead} />
         <Stories />
         <Benefits />
         <Match />

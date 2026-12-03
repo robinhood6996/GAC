@@ -3,17 +3,18 @@ import { cacheLife, cacheTag } from "next/cache";
 import { posts as defaultPosts } from "./blog";
 import { faqs as defaultFaqs, services as defaultServiceCards, stats as defaultStats } from "./content";
 import { db, hasDb } from "./db";
-import { countries as defaultCountries } from "./destinations";
+import { countries as defaultCountries, countryPath, visaDocuments as defaultVisaGroups, visaDocumentsIntro } from "./destinations";
 import { serviceDetails } from "./service-details";
+import { contentKey, sections, type ContentOf, type SectionId } from "./site-content";
 import { demo, site } from "./site";
-import type { Country, FaqItem, Post, ServiceItem, SiteSettings, Stat } from "./types";
+import type { Country, FaqItem, Post, ServiceItem, SiteSettings, Stat, VisaDocuments } from "./types";
 
 /*
  * Public content loaders. Each is cached and tagged; admin saves call updateTag(<tag>)
  * so edits appear on the next request. With no DATABASE_URL (or if the database is
  * unreachable) they return the built-in content, so the site always renders.
  */
-export const TAGS = { settings: "settings", stats: "stats", faqs: "faqs", services: "services", countries: "countries", posts: "posts" } as const;
+export const TAGS = { settings: "settings", stats: "stats", faqs: "faqs", services: "services", countries: "countries", posts: "posts", visaDocs: "visa-docs" } as const;
 
 /* ---------- Built-in defaults (also what the seed script writes) ---------- */
 export const defaults = {
@@ -23,6 +24,7 @@ export const defaults = {
     email: site.email,
     streetAddress: site.address.streetAddress,
     openingHoursLabel: site.openingHoursLabel,
+    openingHours: site.openingHours,
     nextIntake: site.nextIntake,
     sameAs: [...site.sameAs],
     notifyEmails: [],
@@ -31,6 +33,7 @@ export const defaults = {
   faqs: (): FaqItem[] => defaultFaqs.map((f) => ({ ...f })),
   services: (): ServiceItem[] => defaultServiceCards.map((s) => ({ ...s, detail: serviceDetails[s.id] })),
   countries: (): Country[] => defaultCountries,
+  visaDocs: (): VisaDocuments => ({ intro: visaDocumentsIntro, groups: defaultVisaGroups.map((g) => ({ ...g, items: [...g.items] })) }),
   posts: (): Post[] => [...defaultPosts].sort((a, b) => b.date.localeCompare(a.date)),
 };
 
@@ -119,6 +122,19 @@ export async function getCountry(slug: string) {
   return (await getCountries()).find((c) => c.slug === slug);
 }
 
+/** The visa documents checklist shown on every country page (Setting "visaDocuments"). */
+export async function getVisaDocuments(): Promise<VisaDocuments> {
+  "use cache";
+  cacheTag(TAGS.visaDocs);
+  cacheLife("days");
+  return safe(async () => {
+    const row = await db.setting.findUnique({ where: { key: "visaDocuments" } });
+    const v = row?.value as Partial<VisaDocuments> | undefined;
+    if (!v?.groups?.length) return defaults.visaDocs();
+    return { intro: v.intro ?? "", groups: v.groups };
+  }, defaults.visaDocs);
+}
+
 /* ---------- Blog ---------- */
 type PostRow = { slug: string; title: string; excerpt: string; category: string; icon: string; author: string; readMins: number; image: unknown; body: unknown; publishedAt: Date | null; createdAt: Date };
 
@@ -159,8 +175,60 @@ export async function getPhotoCredits() {
   return [...seen.values()];
 }
 
+/* ---------- Editable site copy (see site-content.ts) ---------- */
+const contentDefaults = <K extends SectionId>(id: K): ContentOf<K> => structuredClone(sections[id].defaults) as ContentOf<K>;
+
+export async function getContent<K extends SectionId>(id: K): Promise<ContentOf<K>> {
+  "use cache";
+  cacheTag(contentKey(id));
+  cacheLife("days");
+  return safe(async () => {
+    const row = await db.setting.findUnique({ where: { key: contentKey(id) } });
+    return { ...contentDefaults(id), ...((row?.value as Partial<ContentOf<K>>) ?? {}) };
+  }, () => contentDefaults(id));
+}
+
+export type DestinationEntry = { code: string; name: string; formName: string; href?: string };
+
+/** Every destination shown on the site: country pages first, then "also available" countries. */
+export async function getDestinationIndex(): Promise<DestinationEntry[]> {
+  const [countries, hub] = await Promise.all([getCountries(), getContent("destinationsHub")]);
+  const pages = countries.map((c) => ({ code: c.code, name: c.name, formName: c.formName || c.name, href: countryPath(c.slug) }));
+  const taken = new Set(pages.flatMap((p) => [p.code.toUpperCase(), p.name.toLowerCase()]));
+  const more = hub.more
+    .filter((m) => m.name.trim() && !taken.has(m.code.toUpperCase()) && !taken.has(m.name.trim().toLowerCase()))
+    .map((m) => ({ code: m.code.toUpperCase(), name: m.name.trim(), formName: m.name.trim() }));
+  return [...pages, ...more];
+}
+
+/** Values for the {count} and {intake} tokens in editable copy. */
+export async function getTokens() {
+  const [index, settings] = await Promise.all([getDestinationIndex(), getSettings()]);
+  return { count: index.length, intake: settings.nextIntake };
+}
+
+export type FormOptions = { levels: string[]; defaultLevel: string; destinations: { name: string; flag: string }[]; defaultDestinations: string[] };
+
+/** Lead form choices: study levels, then destination pages, "also available" countries and extra options. */
+export async function getFormOptions(): Promise<FormOptions> {
+  const [form, index] = await Promise.all([getContent("leadForm"), getDestinationIndex()]);
+  const seen = new Set<string>();
+  const destinations = [
+    ...index.map((d) => ({ name: d.formName, flag: d.code.toLowerCase() })),
+    ...form.extraOptions.filter((o) => o.name.trim()).map((o) => ({ name: o.name.trim(), flag: o.code.trim().toLowerCase() })),
+  ].filter((d) => (seen.has(d.name) ? false : (seen.add(d.name), true)));
+  return {
+    levels: form.levels,
+    defaultLevel: form.levels.includes(form.defaultLevel) ? form.defaultLevel : (form.levels[0] ?? ""),
+    destinations,
+    defaultDestinations: form.defaultDestinations.filter((d) => seen.has(d)),
+  };
+}
+
 /** Everything the JSON-LD builders in schema.ts need. */
 export async function loadSchemaContext() {
-  const [settings, services, faqs, countries] = await Promise.all([getSettings(), getServices(), getFaqs(), getCountries()]);
-  return { settings, services, faqs, countries };
+  const [settings, services, faqs, countries, seo, index] = await Promise.all([
+    getSettings(), getServices(), getFaqs(), getCountries(), getContent("seo"), getDestinationIndex(),
+  ]);
+  return { settings, services, faqs, countries, seo, index };
 }

@@ -3,7 +3,7 @@ import type { ServiceDetail } from "./service-details";
 
 export type { IconName } from "./content";
 export type { Post, Block } from "./blog";
-export type { Country } from "./destinations";
+export type { Country, VisaDocGroup, VisaDocuments } from "./destinations";
 export type { ServiceDetail } from "./service-details";
 
 /** A service as the site renders it: the switcher card plus its detail page. */
@@ -29,6 +29,8 @@ export type SiteSettings = {
   email: string;
   streetAddress: string;
   openingHoursLabel: string;
+  /** Machine-readable hours for search engines, e.g. "Sa-Th 10:00-19:00". */
+  openingHours: string;
   nextIntake: string;
   sameAs: string[];
   notifyEmails: string[]; // who receives new-lead emails

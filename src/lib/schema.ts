@@ -1,11 +1,13 @@
 import { absoluteUrl, hasValue, site } from "./site";
-import { destinations, servicePath } from "./content";
+import { servicePath } from "./content";
 import type { Post } from "./blog";
 import { countryPath } from "./destinations";
+import type { DestinationEntry } from "./data";
+import type { ContentOf } from "./site-content";
 import type { Country, FaqItem, ServiceItem, SiteSettings } from "./types";
 
 /** The live data structured data is built from (see loadSchemaContext in data.ts). */
-export type SchemaCtx = { settings: SiteSettings; services: ServiceItem[]; faqs: FaqItem[]; countries: Country[] };
+export type SchemaCtx = { settings: SiteSettings; services: ServiceItem[]; faqs: FaqItem[]; countries: Country[]; seo: ContentOf<"seo">; index: DestinationEntry[] };
 
 type Json = Record<string, unknown>;
 
@@ -17,7 +19,7 @@ const compact = (o: Json): Json =>
 const ORG_ID = absoluteUrl("/#organization");
 const SITE_ID = absoluteUrl("/#website");
 
-export function organizationSchema({ settings, services }: SchemaCtx): Json {
+export function organizationSchema({ settings, services, seo, index }: SchemaCtx): Json {
   const hasGeo = site.geo.latitude !== 0 || site.geo.longitude !== 0;
   return compact({
     "@type": ["EducationalOrganization", "ProfessionalService"],
@@ -28,24 +30,17 @@ export function organizationSchema({ settings, services }: SchemaCtx): Json {
     url: site.url,
     logo: absoluteUrl("/gac-logo.jpg"),
     image: absoluteUrl("/opengraph-image"),
-    description: site.description,
-    slogan: site.tagline,
+    description: seo.description,
+    slogan: seo.ogTitle,
     telephone: settings.phone,
     email: settings.email,
     foundingDate: site.foundingYear,
     priceRange: "Free consultation",
-    openingHours: site.openingHours,
-    address: compact({ "@type": "PostalAddress", ...site.address }),
+    openingHours: settings.openingHours,
+    address: compact({ "@type": "PostalAddress", ...site.address, streetAddress: settings.streetAddress }),
     geo: hasGeo ? { "@type": "GeoCoordinates", ...site.geo } : undefined,
     areaServed: { "@type": "Country", name: "Bangladesh" },
-    knowsAbout: [
-      "Study abroad from Bangladesh",
-      "University admission",
-      "Student visa processing",
-      "Bank solvency and fixed deposit for student visa",
-      "IELTS requirements",
-      ...destinations.map((d) => `Study in ${d.name}`),
-    ],
+    knowsAbout: [...seo.knowsAbout, ...index.map((d) => `Study in ${d.name}`)],
     sameAs: settings.sameAs,
     hasOfferCatalog: {
       "@type": "OfferCatalog",
@@ -78,13 +73,13 @@ export function websiteSchema(): Json {
   };
 }
 
-export function webPageSchema(): Json {
+export function webPageSchema(seo: ContentOf<"seo">): Json {
   return {
     "@type": "WebPage",
     "@id": absoluteUrl("/#webpage"),
     url: site.url,
-    name: "Study Abroad Consultancy in Bangladesh | GAC",
-    description: site.description,
+    name: seo.title,
+    description: seo.description,
     inLanguage: site.language,
     isPartOf: { "@id": SITE_ID },
     about: { "@id": ORG_ID },
@@ -109,7 +104,7 @@ export function faqSchema(faqs: FaqItem[]): Json {
 export function homeGraph(ctx: SchemaCtx): Json {
   return {
     "@context": "https://schema.org",
-    "@graph": [organizationSchema(ctx), websiteSchema(), webPageSchema(), faqSchema(ctx.faqs)],
+    "@graph": [organizationSchema(ctx), websiteSchema(), webPageSchema(ctx.seo), faqSchema(ctx.faqs)],
   };
 }
 

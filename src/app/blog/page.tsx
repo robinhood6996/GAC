@@ -5,27 +5,28 @@ import { Icon } from "@/components/Icon";
 import { Match } from "@/components/Match";
 import { PageHero, Shell } from "@/components/Page";
 import { formatDate } from "@/lib/blog";
-import { getPosts } from "@/lib/data";
+import { getContent, getPosts } from "@/lib/data";
 import { blogGraph } from "@/lib/schema";
 
-const description = "Study abroad guides from GAC: choosing a university, student visa files, bank solvency, English tests and timelines for students in Bangladesh.";
-
-export const metadata: Metadata = {
-  title: "Blog: study abroad guides",
-  description,
-  alternates: { canonical: "/blog" },
-  openGraph: { type: "website", url: "/blog", title: "Study abroad guides | GAC blog", description },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { blogDescription: description } = await getContent("seo");
+  return {
+    title: "Blog: study abroad guides",
+    description,
+    alternates: { canonical: "/blog" },
+    openGraph: { type: "website", url: "/blog", title: "Study abroad guides | GAC blog", description },
+  };
+}
 
 export default async function BlogPage() {
-  const all = await getPosts();
+  const [all, pages, seo] = await Promise.all([getPosts(), getContent("pages"), getContent("seo")]);
   const [featured, ...rest] = all;
   return (
-    <Shell graph={blogGraph(description, all)}>
+    <Shell graph={blogGraph(seo.blogDescription, all)}>
       <PageHero
         trail={[["Blog", "/blog"]]}
-        title={<>Guides for studying <span className="accent-line">abroad.</span></>}
-        lead="Practical answers on admission, visas and funding, written by the GAC counselling team."
+        title={<>{pages.blogTitle} <span className="accent-line">{pages.blogAccent}</span></>}
+        lead={pages.blogLead}
       />
 
       <section aria-label="Latest guides" className="section blog-list">

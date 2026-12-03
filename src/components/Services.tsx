@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { servicePath, serviceTrust } from "@/lib/content";
-import type { ServiceItem } from "@/lib/types";
+import { servicePath } from "@/lib/content";
+import type { IconName, ServiceItem } from "@/lib/types";
 import { Icon } from "./Icon";
 
 /*
@@ -11,7 +11,9 @@ import { Icon } from "./Icon";
  * with script one panel shows, and a #service-id link opens its own panel.
  * The illustration on the right is decorative and redraws its front card per service.
  */
-export function Services({ services }: { services: ServiceItem[] }) {
+export type ServicesHead = { eyebrow: string; title: string; accent: string; lead: string; trust: { icon: IconName; label: string }[] };
+
+export function Services({ services, head }: { services: ServiceItem[]; head: ServicesHead }) {
   const [active, setActive] = useState(0);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -43,11 +45,11 @@ export function Services({ services }: { services: ServiceItem[] }) {
 
       <div className="container grid12 services">
         <div className="services__head">
-          <span className="svc__eyebrow"><Icon name="cap" size={18} />Your global education partner</span>
+          <span className="svc__eyebrow"><Icon name="cap" size={18} />{head.eyebrow}</span>
           <h2 id="services-title">
-            Admission, visa, FD <span className="svc__accent">and fees.</span>
+            {head.title} <span className="svc__accent">{head.accent}</span>
           </h2>
-          <p className="lead">Use us end to end, or pick the help you need.</p>
+          <p className="lead">{head.lead}</p>
         </div>
 
         <div className="services__tabs" role="tablist" aria-label="Services" aria-orientation="vertical">
@@ -147,7 +149,7 @@ export function Services({ services }: { services: ServiceItem[] }) {
         </div>
 
         <ul className="svc__trust" aria-label="Why students choose GAC">
-          {serviceTrust.map((t) => (
+          {head.trust.map((t) => (
             <li key={t.label}>
               <Icon name={t.icon} size={30} />
               <span>{t.label}</span>

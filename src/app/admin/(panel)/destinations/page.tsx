@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Flag } from "@/components/Flag";
+import { FLAG_CODES, Flag } from "@/components/Flag";
 import { AdminForm } from "@/components/admin/AdminForm";
+import { RowsField } from "@/components/admin/RowsField";
 import { Empty, Field, PageHead, Panel, Status, fmtDay } from "@/components/admin/ui";
-import { createCountry } from "@/lib/admin/content-actions";
+import { createCountry, saveVisaDocuments } from "@/lib/admin/content-actions";
 import { requireUser } from "@/lib/auth";
+import { getVisaDocuments } from "@/lib/data";
 import { db } from "@/lib/db";
 import type { Country } from "@/lib/types";
 
@@ -12,7 +14,7 @@ export const metadata: Metadata = { title: "Destinations" };
 
 export default async function DestinationsAdmin() {
   await requireUser();
-  const rows = await db.country.findMany({ orderBy: { order: "asc" } });
+  const [rows, docs] = await Promise.all([db.country.findMany({ orderBy: { order: "asc" } }), getVisaDocuments()]);
   return (
     <>
       <PageHead title="Destinations" description="Country pages, the Destinations menu and the comparison table." />
@@ -47,11 +49,26 @@ export default async function DestinationsAdmin() {
           </div>
         )}
       </Panel>
+      <Panel title="Visa documents checklist" description="Shown on every country page under &ldquo;Documents for your visa file&rdquo;. Each group is a card; put one document per line.">
+        <AdminForm action={saveVisaDocuments} submitLabel="Save checklist">
+          <Field label="Intro" hint="One or two sentences above the cards. Leave empty to hide.">
+            <textarea className="adm-textarea" name="intro" rows={3} defaultValue={docs.intro} />
+          </Field>
+          <RowsField
+            name="groups"
+            label="Document groups"
+            columns={[{ key: "icon", label: "Icon", type: "icon" }, { key: "title", label: "Group title" }, { key: "items", label: "Documents (one per line)", type: "textarea", rows: 9 }]}
+            initial={docs.groups.map((g) => ({ icon: g.icon, title: g.title, items: g.items.join("\n") }))}
+            addLabel="Add group"
+            max={8}
+          />
+        </AdminForm>
+      </Panel>
       <Panel title="Add a destination" description="Creates a hidden page you can fill in and then publish.">
         <AdminForm action={createCountry} submitLabel="Create destination">
           <div className="adm-fields adm-fields--2">
             <Field label="Country name"><input className="adm-input" name="name" placeholder="New Zealand" /></Field>
-            <Field label="Flag code" hint="Two letters, e.g. NZ. Flags exist for the 18 countries on the site."><input className="adm-input" name="code" maxLength={2} placeholder="NZ" /></Field>
+            <Field label="Flag code" hint={`Two letters, e.g. NZ. Flags available: ${FLAG_CODES.join(", ").toUpperCase()}.`}><input className="adm-input" name="code" maxLength={2} placeholder="NZ" /></Field>
           </div>
         </AdminForm>
       </Panel>

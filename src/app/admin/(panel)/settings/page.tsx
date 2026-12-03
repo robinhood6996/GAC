@@ -27,7 +27,8 @@ export default async function SettingsPage() {
                 <Field label="WhatsApp number" hint="Digits with country code, e.g. 8801711000000."><input className="adm-input" name="whatsapp" defaultValue={s.whatsapp} inputMode="numeric" /></Field>
                 <Field label="Email"><input className="adm-input" name="email" type="email" defaultValue={s.email} /></Field>
                 <Field label="Street address"><input className="adm-input" name="streetAddress" defaultValue={s.streetAddress} placeholder="House 00, Road 00, Gulshan 1" /></Field>
-                <Field label="Opening hours"><input className="adm-input" name="openingHoursLabel" defaultValue={s.openingHoursLabel} /></Field>
+                <Field label="Opening hours" hint="As visitors read it, e.g. Saturday to Thursday, 10am to 7pm."><input className="adm-input" name="openingHoursLabel" defaultValue={s.openingHoursLabel} /></Field>
+                <Field label="Opening hours for search engines" hint="Day codes and 24-hour times, e.g. Sa-Th 10:00-19:00. Keep it matching the line above."><input className="adm-input" name="openingHours" defaultValue={s.openingHours} placeholder="Sa-Th 10:00-19:00" /></Field>
                 <Field label="Next intake" hint="The hero chip: Admissions open for ..."><input className="adm-input" name="nextIntake" defaultValue={s.nextIntake} /></Field>
                 <Field label="Social profiles" hint="One full URL per line (Facebook, LinkedIn, Google Business Profile)." wide>
                   <textarea className="adm-textarea" name="sameAs" rows={3} defaultValue={s.sameAs.join("\n")} />

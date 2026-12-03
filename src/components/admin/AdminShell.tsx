@@ -28,6 +28,7 @@ export function AdminShell({
       { href: "/admin/leads", label: "Leads", icon: "inbox", count: newLeads },
     ] },
     { label: "Content", links: [
+      { href: "/admin/content", label: "Site content", icon: "file" },
       { href: "/admin/posts", label: "Blog posts", icon: "pen" },
       { href: "/admin/destinations", label: "Destinations", icon: "globe" },
       { href: "/admin/services", label: "Services", icon: "layers" },

@@ -8,7 +8,7 @@ import { Flag } from "@/components/Flag";
 import { Icon } from "@/components/Icon";
 import { Match } from "@/components/Match";
 import { JsonLd, PageHero, PageSkeleton, Shell } from "@/components/Page";
-import { getCountries, getCountry } from "@/lib/data";
+import { getCountries, getCountry, getVisaDocuments } from "@/lib/data";
 import { countryPath } from "@/lib/destinations";
 import { countryGraph } from "@/lib/schema";
 
@@ -35,7 +35,8 @@ async function CountryContent({ params }: Pick<PageProps<"/destinations/[slug]">
   const { slug } = await params;
   const c = await getCountry(slug);
   if (!c) notFound();
-  const others = (await getCountries()).filter((x) => x.slug !== c.slug);
+  const [all, docs] = await Promise.all([getCountries(), getVisaDocuments()]);
+  const others = all.filter((x) => x.slug !== c.slug);
 
   return (
     <>
@@ -142,6 +143,29 @@ async function CountryContent({ params }: Pick<PageProps<"/destinations/[slug]">
             </ol>
             <Link href="/services/student-visa" className="textlink">How GAC handles your visa file</Link>
           </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="docs-title" className="section visa-docs">
+        <div className="container grid12">
+          <div className="visa-docs__head">
+            <h2 id="docs-title">Documents for your {c.name} visa file.</h2>
+            {docs.intro && <p className="lead">{docs.intro}</p>}
+          </div>
+          <div className="visa-docs__grid">
+            {docs.groups.map((g) => (
+              <div key={g.title} className="visa-docs__group">
+                <h3><Icon name={g.icon} size={22} />{g.title}</h3>
+                <ul className="ticks">
+                  {g.items.map((x, i) => <li key={i}><Icon name="check" size={18} />{x}</li>)}
+                </ul>
+              </div>
+            ))}
+          </div>
+          <p className="visa-docs__note">
+            Your family gets all financial documents directly from its own bank. GAC never arranges funds or bank documents.{" "}
+            <Link href="/services/financial-document-review" className="textlink">How we review your financial documents</Link>
+          </p>
         </div>
       </section>
 
