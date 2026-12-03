@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
+import { ConfirmButton } from "@/components/admin/ConfirmButton";
+import { EmailAction, PhoneActions } from "@/components/admin/PhoneActions";
 import { Empty, PageHead, Panel, Status, fmtDate } from "@/components/admin/ui";
+import { deleteLeadInList } from "@/lib/admin/lead-actions";
 import { LEAD_STATUSES, leadWhere } from "@/lib/admin/lead-query";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -10,7 +13,7 @@ export const metadata: Metadata = { title: "Leads" };
 const PER_PAGE = 25;
 
 export default async function LeadsPage({ searchParams }: PageProps<"/admin/leads">) {
-  await requireUser();
+  const user = await requireUser();
   const sp = await searchParams;
   const status = typeof sp.status === "string" ? sp.status : "";
   const q = typeof sp.q === "string" ? sp.q : "";
@@ -74,6 +77,7 @@ export default async function LeadsPage({ searchParams }: PageProps<"/admin/lead
                   <th scope="col">Status</th>
                   <th scope="col">Received</th>
                   <th scope="col">Came from</th>
+                  <th scope="col" className="adm-right"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
               <tbody>
@@ -81,13 +85,24 @@ export default async function LeadsPage({ searchParams }: PageProps<"/admin/lead
                   <tr key={l.id}>
                     <td>
                       <Link className="adm-table__main" href={`/admin/leads/${l.id}`}>{l.name}</Link>
-                      <span className="adm-table__sub num">{l.phone}{l.email ? `, ${l.email}` : ""}</span>
+                      <span className="adm-table__sub"><PhoneActions phone={l.phone} /></span>
+                      {l.email && <span className="adm-table__sub"><EmailAction email={l.email} /></span>}
                     </td>
                     <td>{l.level || "Not given"}</td>
                     <td><span className="adm-chips">{l.destinations.map((d) => <span key={d} className="adm-chip">{d}</span>)}</span></td>
                     <td><Status s={l.status} /></td>
                     <td className="num">{fmtDate(l.createdAt)}</td>
                     <td><span className="adm-table__sub">{l.source}</span></td>
+                    <td className="adm-right">
+                      <span className="adm-rowactions">
+                        <Link className="adm-btn adm-btn--sm" href={`/admin/leads/${l.id}`}><Icon name="eye" size={14} />View</Link>
+                        {user.role === "ADMIN" && (
+                          <form action={deleteLeadInList.bind(null, l.id)}>
+                            <ConfirmButton message={`Delete ${l.name}? This cannot be undone.`}><Icon name="trash" size={14} />Delete</ConfirmButton>
+                          </form>
+                        )}
+                      </span>
+                    </td>
                   </tr>
                 ))}
               </tbody>

@@ -494,8 +494,6 @@
   .mast__legal a { color: inherit; }
   .mast__policies { display: flex; gap: var(--space-lg); }
   .mast__legal a:hover { color: var(--color-field-ink); }
-  .mast__credits { font-size: var(--text-xs); }
-  .mast__credits a { color: inherit; }
   @media (min-width: 64rem) {
     .mast__close h2 { grid-column: 1 / span 7; }
     .mast__close > div { grid-column: 9 / span 4; }
@@ -650,8 +648,6 @@
   .post-cover--wide .post-cover__icon { width: 72px; height: 72px; border-radius: 22px; }
   .post-cover__tag { position: relative; z-index: 2; padding: var(--space-2xs) var(--space-sm); border-radius: var(--radius-pill); background: var(--color-accent); color: var(--color-accent-ink); font-size: var(--text-sm); font-weight: 700; }
   .prose__cover { display: flex; flex-direction: column; gap: var(--space-xs); margin: 0 0 var(--space-md); }
-  .prose__cover figcaption { color: var(--color-muted); font-size: var(--text-sm); }
-  .prose__cover figcaption a { color: inherit; }
   @media (prefers-reduced-motion: reduce) { .post-card:hover .post-cover img, .post-feature:hover .post-cover img { transform: none; } }
   .post-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: var(--space-lg); margin: 0; padding: 0; list-style: none; }
   .post-grid > li { display: flex; }
@@ -809,8 +805,6 @@
   .country-tagline { color: var(--color-signal); font-weight: 700; font-size: var(--text-lg); }
   .country-photo { display: flex; flex-direction: column; gap: var(--space-xs); margin: 0; }
   .country-photo__frame { position: relative; overflow: hidden; aspect-ratio: 4 / 3; border-radius: 28px; background: var(--color-field); box-shadow: var(--shadow-lift); }
-  .country-photo figcaption { color: var(--color-muted); font-size: var(--text-xs); }
-  .country-photo figcaption a { color: inherit; }
   @media (min-width: 64rem) { .country-photo__frame { aspect-ratio: 4 / 5; } }
   .facts-strip { position: relative; z-index: 2; margin-top: calc(-1 * var(--space-xl)); }
   .facts-strip__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: var(--space-md); margin: 0; padding: var(--space-lg); border-radius: 24px; background: var(--color-card); box-shadow: 0 24px 50px -30px color-mix(in oklab, var(--color-shade) 55%, transparent), 0 0 0 1px var(--color-rule); }

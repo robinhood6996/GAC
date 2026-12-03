@@ -14,7 +14,7 @@ export type NavLinkItem = { href: string; label: string; menu?: "services" | "de
 export type HeaderProps = {
   services: NavItem[];
   destinations: NavItem[];
-  contact: { phone: string; email: string; streetAddress: string };
+  contact: { phone: string; email: string; address: string };
   navLinks: NavLinkItem[];
   ctaLabel: string;
 };
@@ -88,7 +88,7 @@ function HeaderView({ services, destinations, contact, navLinks, ctaLabel, pathn
           </div>
           <span>
             <Icon name="pin" size={16} />
-            {contact.streetAddress}, {site.address.addressLocality}
+            {contact.address}
           </span>
         </div>
       </div>

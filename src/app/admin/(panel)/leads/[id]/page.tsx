@@ -3,10 +3,12 @@ import { notFound } from "next/navigation";
 import { Icon } from "@/components/Icon";
 import { AdminForm } from "@/components/admin/AdminForm";
 import { ConfirmButton, SubmitButton } from "@/components/admin/ConfirmButton";
+import { EmailAction, PhoneActions } from "@/components/admin/PhoneActions";
 import { PageHead, Panel, Status, fmtDate } from "@/components/admin/ui";
 import { addLeadNote, deleteLead, resendLeadEmail, setLeadStatus } from "@/lib/admin/lead-actions";
 import { LEAD_STATUSES } from "@/lib/admin/lead-query";
 import { requireUser } from "@/lib/auth";
+import { telHref, whatsappHref } from "@/lib/phone";
 import { db } from "@/lib/db";
 
 export const metadata: Metadata = { title: "Lead" };
@@ -16,13 +18,12 @@ export default async function LeadPage({ params }: PageProps<"/admin/leads/[id]"
   const { id } = await params;
   const lead = await db.lead.findUnique({ where: { id }, include: { notes: { include: { author: { select: { name: true } } }, orderBy: { createdAt: "desc" } } } });
   if (!lead) notFound();
-  const phoneDigits = lead.phone.replace(/\D/g, "");
 
   return (
     <>
       <PageHead title={lead.name} description={`Received ${fmtDate(lead.createdAt)}`} crumbs={[["Leads", "/admin/leads"]]}>
-        <a className="adm-btn" href={`tel:${lead.phone.replace(/[\s-]/g, "")}`}><Icon name="phone" size={16} />Call</a>
-        <a className="adm-btn" href={`https://wa.me/${phoneDigits}`} target="_blank" rel="noreferrer"><Icon name="chat" size={16} />WhatsApp</a>
+        <a className="adm-btn" href={telHref(lead.phone)}><Icon name="phone" size={16} />Call</a>
+        <a className="adm-btn" href={whatsappHref(lead.phone)} target="_blank" rel="noreferrer"><Icon name="chat" size={16} />WhatsApp</a>
         {lead.email && <a className="adm-btn" href={`mailto:${lead.email}`}><Icon name="mail" size={16} />Email</a>}
       </PageHead>
 
@@ -64,8 +65,8 @@ export default async function LeadPage({ params }: PageProps<"/admin/leads/[id]"
           <Panel title="Details">
             <dl className="adm-dl">
               <dt>Status</dt><dd><Status s={lead.status} /></dd>
-              <dt>Phone</dt><dd className="num">{lead.phone}</dd>
-              <dt>Email</dt><dd>{lead.email ?? "Not given"}</dd>
+              <dt>Phone</dt><dd><PhoneActions phone={lead.phone} /></dd>
+              <dt>Email</dt><dd>{lead.email ? <EmailAction email={lead.email} /> : "Not given"}</dd>
               <dt>Study level</dt><dd>{lead.level || "Not given"}</dd>
               <dt>Destinations</dt><dd>{lead.destinations.join(", ") || "Not given"}</dd>
               <dt>Came from</dt><dd>{lead.source}</dd>

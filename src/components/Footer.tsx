@@ -3,7 +3,7 @@ import Link from "next/link";
 import { servicePath } from "@/lib/content";
 import { site } from "@/lib/site";
 import { buildDate } from "@/lib/build-time";
-import { getContact, getContent, getCountries, getPhotoCredits, getServices, getTokens } from "@/lib/data";
+import { getContact, getContent, getCountries, getServices, getTokens } from "@/lib/data";
 import { fill } from "@/lib/site-content";
 import { countryPath } from "@/lib/destinations";
 import { Icon } from "./Icon";
@@ -12,7 +12,7 @@ import { ButtonLink } from "./ui";
 /* Footer: a mast. The booking again, then the wordmark over the real links, address and hours. */
 export async function Footer() {
   const year = (await buildDate()).slice(0, 4);
-  const [contact, services, countries, credits, nav, tokens] = await Promise.all([getContact(), getServices(), getCountries(), getPhotoCredits(), getContent("navigation"), getTokens()]);
+  const [contact, services, countries, nav, tokens] = await Promise.all([getContact(), getServices(), getCountries(), getContent("navigation"), getTokens()]);
   const wa = `https://wa.me/${contact.whatsapp}`;
   return (
     <footer id="contact" className="mast band band--night">
@@ -54,7 +54,7 @@ export async function Footer() {
           <address className="mast__col mast__col--wide">
             <h2>Get in touch</h2>
             <span><Icon name="pin" size={16} />
-              {[contact.streetAddress, site.address.addressLocality, "Bangladesh"].join(", ")}
+              {contact.fullAddress}
             </span>
             <a href={`tel:${contact.phone.replace(/[\s-]/g, "")}`}><Icon name="phone" size={16} />{contact.phone}</a>
             <a href={`mailto:${contact.email}`}><Icon name="mail" size={16} />{contact.email}</a>
@@ -64,13 +64,6 @@ export async function Footer() {
 
         <div className="mast__legal">
           <span>&copy; {year} {site.shortName}, {site.name}</span>
-          <span data-credits className="mast__credits">
-            Photographs, Wikimedia Commons:{" "}
-            <a href="https://commons.wikimedia.org/wiki/File:CM_Deep_Ellum_12122018-28_(1).jpg">Thecommondesk</a> (CC BY-SA 4.0)
-            {credits.map((c) => (
-              <span key={c.url}>, <a href={c.url}>{c.author}</a> ({c.license})</span>
-            ))}
-          </span>
           {(nav.privacyUrl || nav.termsUrl) && (
             <span className="mast__policies">
               {nav.privacyUrl && <a href={nav.privacyUrl}>Privacy policy</a>} {nav.termsUrl && <a href={nav.termsUrl}>Terms</a>}

@@ -20,7 +20,8 @@ const ORG_ID = absoluteUrl("/#organization");
 const SITE_ID = absoluteUrl("/#website");
 
 export function organizationSchema({ settings, services, seo, index }: SchemaCtx): Json {
-  const hasGeo = site.geo.latitude !== 0 || site.geo.longitude !== 0;
+  const lat = Number(settings.latitude), lng = Number(settings.longitude);
+  const hasGeo = Boolean(settings.latitude && settings.longitude) && Number.isFinite(lat) && Number.isFinite(lng);
   return compact({
     "@type": ["EducationalOrganization", "ProfessionalService"],
     "@id": ORG_ID,
@@ -37,8 +38,15 @@ export function organizationSchema({ settings, services, seo, index }: SchemaCtx
     foundingDate: site.foundingYear,
     priceRange: "Free consultation",
     openingHours: settings.openingHours,
-    address: compact({ "@type": "PostalAddress", ...site.address, streetAddress: settings.streetAddress }),
-    geo: hasGeo ? { "@type": "GeoCoordinates", ...site.geo } : undefined,
+    address: compact({
+      "@type": "PostalAddress",
+      streetAddress: settings.streetAddress,
+      addressLocality: settings.city,
+      addressRegion: settings.region,
+      postalCode: settings.postalCode,
+      addressCountry: settings.countryCode || settings.country,
+    }),
+    geo: hasGeo ? { "@type": "GeoCoordinates", latitude: lat, longitude: lng } : undefined,
     areaServed: { "@type": "Country", name: "Bangladesh" },
     knowsAbout: [...seo.knowsAbout, ...index.map((d) => `Study in ${d.name}`)],
     sameAs: settings.sameAs,

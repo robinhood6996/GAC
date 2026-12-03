@@ -15,7 +15,7 @@ export async function SiteHeader() {
     <Header
       services={services.map((s) => ({ href: servicePath(s.id), title: s.title, note: s.points.join(", "), icon: s.icon }))}
       destinations={countries.map((c) => ({ href: countryPath(c.slug), title: `Study in ${c.name}`, note: c.tagline, flag: c.code }))}
-      contact={{ phone: contact.phone, email: contact.email, streetAddress: contact.streetAddress }}
+      contact={{ phone: contact.phone, email: contact.email, address: contact.shortAddress }}
       navLinks={navLinks}
       ctaLabel={nav.headerCta}
     />

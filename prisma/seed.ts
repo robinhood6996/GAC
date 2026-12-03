@@ -104,6 +104,8 @@ async function main() {
       key: "site",
       value: {
         phone: site.phone, whatsapp: site.whatsapp, email: site.email, streetAddress: site.address.streetAddress,
+        city: site.address.addressLocality, region: site.address.addressRegion, postalCode: site.address.postalCode,
+        country: site.address.countryName, countryCode: site.address.addressCountry, latitude: "", longitude: "",
         openingHoursLabel: site.openingHoursLabel, openingHours: site.openingHours, nextIntake: site.nextIntake, sameAs: [...site.sameAs],
         notifyEmails: process.env.ADMIN_EMAIL ? [process.env.ADMIN_EMAIL] : [],
       },

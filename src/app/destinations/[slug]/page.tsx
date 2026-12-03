@@ -50,11 +50,6 @@ async function CountryContent({ params }: Pick<PageProps<"/destinations/[slug]">
             <div className="country-photo__frame">
               <Image src={c.image.src} alt={c.image.alt} fill priority sizes="(min-width: 64rem) 34vw, 100vw" style={{ objectFit: "cover", objectPosition: c.image.position ?? "50% 50%" }} />
             </div>
-            {c.image.credit && (
-              <figcaption>
-                Photo: <a href={c.image.credit.url}>{c.image.credit.author}</a> ({c.image.credit.license})
-              </figcaption>
-            )}
           </figure>
         }
       >

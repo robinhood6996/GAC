@@ -14,7 +14,7 @@ export default async function SettingsPage() {
   const [s, stats] = await Promise.all([getSettings(), getStats()]);
   return (
     <>
-      <PageHead title="Site settings" description="Contact details, the intake, figures and who gets new-lead emails." />
+      <PageHead title="Site settings" description="Contact details, office address, the intake, figures and who gets new-lead emails." />
       {!mailConfigured() && (
         <p className="adm-alert" data-kind="warn">Email is not sending yet. Add RESEND_API_KEY and MAIL_FROM to the server environment, then redeploy.</p>
       )}
@@ -26,7 +26,22 @@ export default async function SettingsPage() {
                 <Field label="Phone"><input className="adm-input" name="phone" defaultValue={s.phone} placeholder="+880 1XXX-XXXXXX" /></Field>
                 <Field label="WhatsApp number" hint="Digits with country code, e.g. 8801711000000."><input className="adm-input" name="whatsapp" defaultValue={s.whatsapp} inputMode="numeric" /></Field>
                 <Field label="Email"><input className="adm-input" name="email" type="email" defaultValue={s.email} /></Field>
-                <Field label="Street address"><input className="adm-input" name="streetAddress" defaultValue={s.streetAddress} placeholder="House 00, Road 00, Gulshan 1" /></Field>
+              </div>
+            </Panel>
+            <Panel title="Office address" description="Shown in the header and footer and given to search engines. Empty parts are left out.">
+              <div className="adm-fields adm-fields--2">
+                <Field label="Street address" wide><input className="adm-input" name="streetAddress" defaultValue={s.streetAddress} placeholder="House 00, Road 00, Gulshan 1" /></Field>
+                <Field label="City"><input className="adm-input" name="city" defaultValue={s.city} placeholder="Dhaka" /></Field>
+                <Field label="Postcode"><input className="adm-input" name="postalCode" defaultValue={s.postalCode} placeholder="1212" /></Field>
+                <Field label="Region" hint="For search engines only, e.g. Dhaka Division."><input className="adm-input" name="region" defaultValue={s.region} /></Field>
+                <Field label="Country"><input className="adm-input" name="country" defaultValue={s.country} placeholder="Bangladesh" /></Field>
+                <Field label="Country code" hint="Two letters for search engines, e.g. BD."><input className="adm-input" name="countryCode" defaultValue={s.countryCode} maxLength={2} /></Field>
+                <Field label="Latitude" hint="Optional. From Google Maps: right-click the office, copy the first number."><input className="adm-input" name="latitude" defaultValue={s.latitude} inputMode="decimal" placeholder="23.7461" /></Field>
+                <Field label="Longitude" hint="Optional. The second number."><input className="adm-input" name="longitude" defaultValue={s.longitude} inputMode="decimal" placeholder="90.3742" /></Field>
+              </div>
+            </Panel>
+            <Panel title="Hours, intake and social profiles">
+              <div className="adm-fields adm-fields--2">
                 <Field label="Opening hours" hint="As visitors read it, e.g. Saturday to Thursday, 10am to 7pm."><input className="adm-input" name="openingHoursLabel" defaultValue={s.openingHoursLabel} /></Field>
                 <Field label="Opening hours for search engines" hint="Day codes and 24-hour times, e.g. Sa-Th 10:00-19:00. Keep it matching the line above."><input className="adm-input" name="openingHours" defaultValue={s.openingHours} placeholder="Sa-Th 10:00-19:00" /></Field>
                 <Field label="Next intake" hint="The hero chip: Admissions open for ..."><input className="adm-input" name="nextIntake" defaultValue={s.nextIntake} /></Field>

@@ -262,11 +262,27 @@ export async function saveSettings(_prev: FormState, fd: FormData): Promise<Form
     const notify = lines(fd, "notifyEmails").flatMap((l) => l.split(",")).map((e) => e.trim().toLowerCase()).filter(Boolean);
     const bad = notify.find((e) => !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e));
     if (bad) return fail(`"${bad}" is not a valid email address.`);
+    const email = str(fd, "email", 160).toLowerCase();
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return fail(`"${email}" is not a valid email address.`);
+    const countryCode = str(fd, "countryCode", 2).toUpperCase();
+    if (countryCode && !/^[A-Z]{2}$/.test(countryCode)) return fail("Country code must be two letters, e.g. BD.");
+    const latitude = str(fd, "latitude", 20);
+    const longitude = str(fd, "longitude", 20);
+    if (Boolean(latitude) !== Boolean(longitude)) return fail("Fill in both latitude and longitude, or leave both empty.");
+    if (latitude && !(Math.abs(Number(latitude)) <= 90)) return fail("Latitude must be a number between -90 and 90, e.g. 23.7461.");
+    if (longitude && !(Math.abs(Number(longitude)) <= 180)) return fail("Longitude must be a number between -180 and 180, e.g. 90.3742.");
     const value: SiteSettings = {
       phone: str(fd, "phone", 40),
       whatsapp: str(fd, "whatsapp", 20).replace(/\D/g, ""),
-      email: str(fd, "email", 160),
+      email,
       streetAddress: str(fd, "streetAddress", 200),
+      city: str(fd, "city", 80),
+      region: str(fd, "region", 80),
+      postalCode: str(fd, "postalCode", 20),
+      country: str(fd, "country", 80),
+      countryCode,
+      latitude,
+      longitude,
       openingHoursLabel: str(fd, "openingHoursLabel", 120),
       openingHours: str(fd, "openingHours", 120),
       nextIntake: str(fd, "nextIntake", 60),

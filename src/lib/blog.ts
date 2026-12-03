@@ -161,13 +161,6 @@ export const latestPosts = (n = posts.length) => [...posts].sort((a, b) => b.dat
 export const formatDate = (iso: string) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
-/** Unique photo credits across all posts, for the footer. */
-export const postCredits = () => {
-  const seen = new Map<string, NonNullable<Post["image"]["credit"]>>();
-  for (const p of posts) if (p.image.credit) seen.set(p.image.credit.url, p.image.credit);
-  return [...seen.values()];
-};
-
 /** Plain text of a post, for llms.txt and word counts. */
 export const postText = (p: Post) =>
   p.body.map((b) => (b.type === "ul" ? b.items.map((i) => `- ${i}`).join("\n") : b.text)).join("\n\n");

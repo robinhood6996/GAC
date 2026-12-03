@@ -64,7 +64,7 @@ export function AdminShell({
                 <Link key={l.href} href={l.href} aria-current={current(l.href) ? "page" : undefined} onClick={() => setOpen(false)}>
                   <Icon name={l.icon} size={18} />
                   {l.label}
-                  {l.count ? <span className="adm-nav__count num" aria-label={`${l.count} new`}>{l.count}</span> : null}
+                  {l.count ? <span className="adm-nav__count num" aria-label={`${l.count} new`}>{l.count > 99 ? "99+" : l.count}</span> : null}
                 </Link>
               ))}
             </div>

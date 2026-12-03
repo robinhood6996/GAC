@@ -25,6 +25,7 @@ export const site = {
     addressRegion: "Dhaka Division",
     postalCode: "",
     addressCountry: "BD",
+    countryName: "Bangladesh",
   },
   geo: { latitude: 0, longitude: 0 }, // set to the office coordinates
   openingHours: "Sa-Th 10:00-19:00",
@@ -54,6 +55,13 @@ export const contact = {
   email: site.email || demo.email,
   streetAddress: site.address.streetAddress || demo.streetAddress,
 };
+
+/** Joins the address parts that are filled in, e.g. "House 12, Road 5, Dhaka 1209, Bangladesh". */
+export const formatAddress = (a: { streetAddress?: string; city?: string; postalCode?: string; country?: string }) =>
+  [a.streetAddress, [a.city, a.postalCode].filter((v) => v?.trim()).join(" "), a.country]
+    .map((v) => v?.trim())
+    .filter(Boolean)
+    .join(", ");
 
 export const hasValue = (v: unknown) =>
   typeof v === "string" ? v.trim().length > 0 : v !== null && v !== undefined;

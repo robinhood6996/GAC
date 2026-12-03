@@ -35,6 +35,13 @@ export async function deleteLead(id: string) {
   redirect("/admin/leads");
 }
 
+/** Delete from the leads list: stays on the same page, keeping filters. */
+export async function deleteLeadInList(id: string) {
+  await requireUser("ADMIN");
+  await db.lead.delete({ where: { id } }).catch(() => {});
+  revalidatePath("/admin", "layout");
+}
+
 /** Re-sends the team notification for one lead (after fixing email settings, for example). */
 export async function resendLeadEmail(id: string) {
   await requireUser();

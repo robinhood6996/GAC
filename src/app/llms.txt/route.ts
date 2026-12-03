@@ -1,4 +1,4 @@
-import { absoluteUrl, hasValue, site } from "@/lib/site";
+import { absoluteUrl, formatAddress, hasValue, site } from "@/lib/site";
 import { servicePath } from "@/lib/content";
 import { getContent, getCountries, getDestinationIndex, getFaqs, getPosts, getServices, getSettings } from "@/lib/data";
 import { countryPath } from "@/lib/destinations";
@@ -13,7 +13,7 @@ export async function GET() {
   const contact = [
     hasValue(settings.phone) && `- Phone: ${settings.phone}`,
     hasValue(settings.email) && `- Email: ${settings.email}`,
-    `- Location: ${[settings.streetAddress, site.address.addressLocality, "Bangladesh"].filter(hasValue).join(", ")}`,
+    `- Location: ${formatAddress(settings)}`,
     `- Hours: ${settings.openingHoursLabel}`,
   ].filter(Boolean);
 
@@ -21,7 +21,7 @@ export async function GET() {
 
 > ${seo.description}
 
-${site.shortName} is based in Dhaka and serves students across Bangladesh who want to study abroad.
+${site.shortName} is based in ${settings.city || "Dhaka"} and serves students across Bangladesh who want to study abroad.
 
 ## Services
 ${services.map((s) => `- [${s.title}](${absoluteUrl(servicePath(s.id))}): ${s.summary}`).join("\n")}

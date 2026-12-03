@@ -77,11 +77,6 @@ async function PostContent({ params }: Pick<PageProps<"/blog/[slug]">, "params">
           <article className="prose" aria-labelledby="page-title">
             <figure className="prose__cover">
               <PostCover post={post} size="wide" priority />
-              {post.image.credit && (
-                <figcaption>
-                  Photo: <a href={post.image.credit.url}>{post.image.credit.author}</a> ({post.image.credit.license}), Wikimedia Commons
-                </figcaption>
-              )}
             </figure>
             <Body blocks={post.body} />
           </article>

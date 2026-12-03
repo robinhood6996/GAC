@@ -28,6 +28,16 @@ export type SiteSettings = {
   whatsapp: string;
   email: string;
   streetAddress: string;
+  city: string;
+  region: string;
+  postalCode: string;
+  /** Country as visitors read it, e.g. "Bangladesh". */
+  country: string;
+  /** Two-letter ISO code for search engines, e.g. "BD". */
+  countryCode: string;
+  /** Office coordinates for search engines; empty when unknown. */
+  latitude: string;
+  longitude: string;
   openingHoursLabel: string;
   /** Machine-readable hours for search engines, e.g. "Sa-Th 10:00-19:00". */
   openingHours: string;

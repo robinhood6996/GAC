@@ -6,7 +6,7 @@ import { db, hasDb } from "./db";
 import { countries as defaultCountries, countryPath, visaDocuments as defaultVisaGroups, visaDocumentsIntro } from "./destinations";
 import { serviceDetails } from "./service-details";
 import { contentKey, sections, type ContentOf, type SectionId } from "./site-content";
-import { demo, site } from "./site";
+import { demo, formatAddress, site } from "./site";
 import type { Country, FaqItem, Post, ServiceItem, SiteSettings, Stat, VisaDocuments } from "./types";
 
 /*
@@ -23,6 +23,13 @@ export const defaults = {
     whatsapp: site.whatsapp,
     email: site.email,
     streetAddress: site.address.streetAddress,
+    city: site.address.addressLocality,
+    region: site.address.addressRegion,
+    postalCode: site.address.postalCode,
+    country: site.address.countryName,
+    countryCode: site.address.addressCountry,
+    latitude: site.geo.latitude ? String(site.geo.latitude) : "",
+    longitude: site.geo.longitude ? String(site.geo.longitude) : "",
     openingHoursLabel: site.openingHoursLabel,
     openingHours: site.openingHours,
     nextIntake: site.nextIntake,
@@ -61,11 +68,18 @@ export async function getSettings(): Promise<SiteSettings> {
 /** What the page shows: the real value, or the DUMMY display value until one is set. */
 export async function getContact() {
   const s = await getSettings();
+  const streetAddress = s.streetAddress || demo.streetAddress;
   return {
     phone: s.phone || demo.phone,
     whatsapp: s.whatsapp || demo.whatsapp,
     email: s.email || demo.email,
-    streetAddress: s.streetAddress || demo.streetAddress,
+    streetAddress,
+    city: s.city,
+    country: s.country,
+    /** Street and city, for the slim header row. */
+    shortAddress: formatAddress({ streetAddress, city: s.city }),
+    /** The full postal address, for the footer. */
+    fullAddress: formatAddress({ streetAddress, city: s.city, postalCode: s.postalCode, country: s.country }),
     openingHoursLabel: s.openingHoursLabel,
     nextIntake: s.nextIntake,
   };
@@ -164,15 +178,6 @@ export async function getPosts(): Promise<Post[]> {
 
 export async function getPost(slug: string) {
   return (await getPosts()).find((p) => p.slug === slug);
-}
-
-/** Unique photo credits across destinations and posts, for the footer. */
-export async function getPhotoCredits() {
-  const [countries, posts] = await Promise.all([getCountries(), getPosts()]);
-  const seen = new Map<string, { author: string; url: string; license: string }>();
-  for (const c of countries) if (c.image.credit) seen.set(c.image.credit.url, c.image.credit);
-  for (const p of posts) if (p.image.credit) seen.set(p.image.credit.url, p.image.credit);
-  return [...seen.values()];
 }
 
 /* ---------- Editable site copy (see site-content.ts) ---------- */
