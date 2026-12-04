@@ -70,24 +70,26 @@ export const posts: Post[] = [
     ],
   },
   {
-    slug: "bank-solvency-and-fd-explained",
-    title: "Bank solvency and fixed deposits, explained",
-    excerpt: "What embassies mean by proof of funds, and how families in Bangladesh usually prepare it.",
+    slug: "proof-of-funds-for-student-visa",
+    title: "How to show proof of funds for a student visa",
+    excerpt: "What embassies mean by proof of funds, what your sponsor needs to prepare, and how to plan it early.",
     category: "Finance",
-    icon: "bank",
+    icon: "wallet",
     date: "2026-10-09",
     readMins: 5,
     author: "GAC counselling team",
     image: { src: "/images/blog/desk-notebook-laptop.jpg", alt: "A hand holding a phone over an open planner and laptop on a desk", position: "50% 50%", credit: { author: "Shixart1985", url: "https://commons.wikimedia.org/wiki/File:Young_businesswoman_holding_her_smartphone_in_the_home_office.jpg", license: "CC BY 2.0" } },
     body: [
-      { type: "p", text: "Almost every student visa asks you to show that you can pay for tuition and living costs. In Bangladesh this is usually done through bank statements, fixed deposits and a solvency certificate." },
+      { type: "p", text: "Almost every student visa asks you to show that you can pay for tuition and living costs. This is called proof of funds. The rules, amounts and accepted documents differ by country, so start by knowing exactly what your embassy expects." },
       { type: "h2", text: "Who can sponsor you" },
-      { type: "p", text: "Parents are the most common sponsors. Some countries accept other relatives; each sponsor needs to show their relationship to you and the source of their income." },
-      { type: "h2", text: "What to prepare" },
-      { type: "ul", items: ["Bank statements for the period your embassy requires", "Fixed deposit receipts, if you use an FD", "A solvency certificate from the bank", "Your sponsor's income and tax documents"] },
+      { type: "p", text: "Parents are the most common sponsors. Some countries accept other relatives; each sponsor needs to show their relationship to you and the genuine source of their income." },
+      { type: "h2", text: "What your sponsor usually prepares" },
+      { type: "ul", items: ["Proof of income, such as salary certificates or business documents", "Income tax returns", "Proof of relationship to you", "A sponsor letter confirming their support", "The financial records your embassy asks for, obtained by your family directly from its own bank"] },
       { type: "h2", text: "Timing matters" },
-      { type: "p", text: "Some embassies want funds held for a set period before you apply. Plan your bank documents early so the dates line up with your visa application." },
-      { type: "tip", text: "Not sure how much to show? GAC works out the amount for your country and course during a funding review." },
+      { type: "p", text: "Some embassies want funds held for a set period before you apply. Plan early so the dates on your documents line up with your visa application." },
+      { type: "h2", text: "Be wary of shortcuts" },
+      { type: "p", text: "Funds must be genuine and your family's own. Never accept an offer from anyone to arrange or lend funds for your visa: embassies check carefully, and false documents can lead to refusal and future bans." },
+      { type: "tip", text: "Not sure how much to show? GAC works out the amount for your country and course in a study cost plan, and reviews your sponsor documents before you apply. We never arrange funds or obtain bank documents for you." },
     ],
   },
   {
@@ -141,9 +143,9 @@ export const posts: Post[] = [
     author: "GAC counselling team",
     image: { src: "/images/blog/airport-dusk.jpg", alt: "An airport terminal and control tower at dusk", position: "50% 60%", credit: { author: "Joe Ravi", url: "https://commons.wikimedia.org/wiki/File:Washington_Dulles_International_Airport_at_Dusk.jpg", license: "CC BY-SA 3.0" } },
     body: [
-      { type: "p", text: "Start eight to twelve months before your intake. Tests, applications, offers, bank documents and the visa each take time, and some steps cannot start until the one before is done." },
+      { type: "p", text: "Start eight to twelve months before your intake. Tests, applications, offers, financial documents and the visa each take time, and some steps cannot start until the one before is done." },
       { type: "h2", text: "A typical order" },
-      { type: "ul", items: ["Consultation and shortlist", "English test", "Applications and statement of purpose", "Offers and acceptance", "Bank documents and visa file", "Visa appointment and decision", "Pre-departure preparation"] },
+      { type: "ul", items: ["Consultation and shortlist", "English test", "Applications and statement of purpose", "Offers and acceptance", "Financial documents and visa file", "Visa appointment and decision", "Pre-departure preparation"] },
       { type: "h2", text: "Leave room for surprises" },
       { type: "p", text: "Test dates fill up, universities take time to reply and embassies get busy before each intake. Starting early keeps your options open." },
       { type: "tip", text: "Book a free consultation and GAC will build a timeline for your intake." },
@@ -158,13 +160,6 @@ export const latestPosts = (n = posts.length) => [...posts].sort((a, b) => b.dat
 
 export const formatDate = (iso: string) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-
-/** Unique photo credits across all posts, for the footer. */
-export const postCredits = () => {
-  const seen = new Map<string, NonNullable<Post["image"]["credit"]>>();
-  for (const p of posts) if (p.image.credit) seen.set(p.image.credit.url, p.image.credit);
-  return [...seen.values()];
-};
 
 /** Plain text of a post, for llms.txt and word counts. */
 export const postText = (p: Post) =>

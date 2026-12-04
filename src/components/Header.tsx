@@ -3,47 +3,60 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import { navLinks, servicePath, services } from "@/lib/content";
-import { countries, countryPath } from "@/lib/destinations";
-import { contact, site } from "@/lib/site";
+import { Suspense, useEffect, useRef, useState } from "react";
+import { site } from "@/lib/site";
+import type { IconName } from "@/lib/types";
 import { Flag } from "./Flag";
 import { Icon } from "./Icon";
 
-type MenuItem = { href: string; title: string; note: string; mark: React.ReactNode };
-type Menu = { id: string; items: MenuItem[]; all: { href: string; label: string } };
-
-/* The two dropdowns: every service, and the seven country pages. */
-const MENUS: Record<"services" | "destinations", Menu> = {
-  services: {
-    id: "services-menu",
-    items: services.map((s) => ({ href: servicePath(s.id), title: s.title, note: s.points.join(", "), mark: <Icon name={s.icon} size={20} /> })),
-    all: { href: "/services", label: "See all services" },
-  },
-  destinations: {
-    id: "destinations-menu",
-    items: countries.map((c) => ({ href: countryPath(c.slug), title: `Study in ${c.name}`, note: c.tagline, mark: <Flag code={c.code} height={18} /> })),
-    all: { href: "/destinations", label: "See all destinations" },
-  },
+export type NavItem = { href: string; title: string; note: string; icon?: IconName; flag?: string };
+export type NavLinkItem = { href: string; label: string; menu?: "services" | "destinations" };
+export type HeaderProps = {
+  services: NavItem[];
+  destinations: NavItem[];
+  contact: { phone: string; email: string; address: string };
+  navLinks: NavLinkItem[];
+  ctaLabel: string;
 };
+type Menu = { id: string; items: NavItem[]; all: { href: string; label: string } };
 
 /* Nav: a slab. A slim contact row (scrolls away) over one sticky navy bar, with two dropdowns. */
-export function Header() {
-  const pathname = usePathname();
+/*
+ * The current path only exists at request time, so it is read inside Suspense. The fallback is the
+ * same header without the current-page underline, which lets every route's shell prerender.
+ */
+export function Header(props: HeaderProps) {
+  return (
+    <Suspense fallback={<HeaderView {...props} pathname="" />}>
+      <HeaderWithPath {...props} />
+    </Suspense>
+  );
+}
+
+function HeaderWithPath(props: HeaderProps) {
+  return <HeaderView {...props} pathname={usePathname()} />;
+}
+
+function HeaderView({ services, destinations, contact, navLinks, ctaLabel, pathname }: HeaderProps & { pathname: string }) {
+  const MENUS: Record<"services" | "destinations", Menu> = {
+    services: { id: "services-menu", items: services, all: { href: "/services", label: "See all services" } },
+    destinations: { id: "destinations-menu", items: destinations, all: { href: "/destinations", label: "See all destinations" } },
+  };
+  const mark = (it: NavItem, size: number) => (it.flag ? <Flag code={it.flag} height={size - 2} /> : it.icon ? <Icon name={it.icon} size={size} /> : null);
   const [open, setOpen] = useState(false); // mobile drawer
   const [menu, setMenu] = useState<string | null>(null); // open desktop dropdown
   const [sub, setSub] = useState<string | null>(null); // open mobile accordion
   const navRef = useRef<HTMLUListElement>(null);
   const closeTimer = useRef<number>(0);
 
-  const isCurrent = (href: string) => (href.startsWith("/#") ? false : href === "/" ? pathname === "/" : pathname.startsWith(href));
+  const isCurrent = (href: string) => (!pathname || href.startsWith("/#") ? false : href === "/" ? pathname === "/" : pathname.startsWith(href));
 
   // Escape and outside clicks close the dropdown.
   useEffect(() => {
     if (!menu) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        navRef.current?.querySelector<HTMLButtonElement>(`[aria-controls="${MENUS[menu as keyof typeof MENUS].id}"]`)?.focus();
+        navRef.current?.querySelector<HTMLButtonElement>(`[aria-controls="${menu}-menu"]`)?.focus();
         setMenu(null);
       }
     };
@@ -75,7 +88,7 @@ export function Header() {
           </div>
           <span>
             <Icon name="pin" size={16} />
-            {contact.streetAddress}, {site.address.addressLocality}
+            {contact.address}
           </span>
         </div>
       </div>
@@ -128,7 +141,7 @@ export function Header() {
                         {m.items.map((it) => (
                           <li key={it.href}>
                             <Link href={it.href} onClick={() => setMenu(null)} className="slab__menu-item" aria-current={pathname === it.href ? "page" : undefined}>
-                              <span className="slab__menu-icon">{it.mark}</span>
+                              <span className="slab__menu-icon">{mark(it, 20)}</span>
                               <span>
                                 <b>{it.title}</b>
                                 <small>{it.note}</small>
@@ -149,7 +162,7 @@ export function Header() {
           </nav>
 
           <div className="slab__actions">
-            <Link href="/#match" data-consult="" className="btn btn--quiet slab__cta">Book a free consultation</Link>
+            <Link href="/#match" data-consult="" className="btn btn--quiet slab__cta">{ctaLabel}</Link>
             <button
               type="button"
               className="slab__menu"
@@ -187,7 +200,7 @@ export function Header() {
                         {m.items.map((it) => (
                           <li key={it.href}>
                             <Link href={it.href} onClick={() => setOpen(false)}>
-                              {it.mark}
+                              {mark(it, 18)}
                               {it.title}
                             </Link>
                           </li>
@@ -199,7 +212,7 @@ export function Header() {
                 );
               })}
             </ul>
-            <Link href="/#match" data-consult="" onClick={() => setOpen(false)} className="btn">Book a free consultation</Link>
+            <Link href="/#match" data-consult="" onClick={() => setOpen(false)} className="btn">{ctaLabel}</Link>
           </nav>
         )}
       </header>

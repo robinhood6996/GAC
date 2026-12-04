@@ -1,29 +1,33 @@
-import { absoluteUrl, hasValue, site } from "@/lib/site";
-import { destinations, faqs, servicePath, services, steps } from "@/lib/content";
-import { latestPosts } from "@/lib/blog";
-import { countries, countryPath } from "@/lib/destinations";
+import { absoluteUrl, formatAddress, hasValue, site } from "@/lib/site";
+import { servicePath } from "@/lib/content";
+import { getContent, getCountries, getDestinationIndex, getFaqs, getPosts, getServices, getSettings } from "@/lib/data";
+import { countryPath } from "@/lib/destinations";
 
 // GEO: a plain-text summary for LLM crawlers (llmstxt.org convention).
 
-export function GET() {
+export async function GET() {
+  const [settings, services, countries, faqs, posts, seo, process, index] = await Promise.all([
+    getSettings(), getServices(), getCountries(), getFaqs(), getPosts(), getContent("seo"), getContent("process"), getDestinationIndex(),
+  ]);
+  const also = index.filter((d) => !d.href).map((d) => d.name);
   const contact = [
-    hasValue(site.phone) && `- Phone: ${site.phone}`,
-    hasValue(site.email) && `- Email: ${site.email}`,
-    `- Location: ${[site.address.streetAddress, site.address.addressLocality, "Bangladesh"].filter(hasValue).join(", ")}`,
-    `- Hours: ${site.openingHoursLabel}`,
+    hasValue(settings.phone) && `- Phone: ${settings.phone}`,
+    hasValue(settings.email) && `- Email: ${settings.email}`,
+    `- Location: ${formatAddress(settings)}`,
+    `- Hours: ${settings.openingHoursLabel}`,
   ].filter(Boolean);
 
   const body = `# ${site.name} (${site.shortName})
 
-> ${site.description}
+> ${seo.description}
 
-${site.shortName} is based in Dhaka and serves students across Bangladesh who want to study abroad.
+${site.shortName} is based in ${settings.city || "Dhaka"} and serves students across Bangladesh who want to study abroad.
 
 ## Services
 ${services.map((s) => `- [${s.title}](${absoluteUrl(servicePath(s.id))}): ${s.summary}`).join("\n")}
 
 ## Guides
-${latestPosts().map((p) => `- [${p.title}](${absoluteUrl(`/blog/${p.slug}`)}): ${p.excerpt}`).join("\n")}
+${posts.map((p) => `- [${p.title}](${absoluteUrl(`/blog/${p.slug}`)}): ${p.excerpt}`).join("\n")}
 
 ## Pages
 - [About ${site.shortName}](${absoluteUrl("/about")})
@@ -34,13 +38,13 @@ ${latestPosts().map((p) => `- [${p.title}](${absoluteUrl(`/blog/${p.slug}`)}): $
 ## Study destinations
 ${countries.map((c) => `- [Study in ${c.name}](${absoluteUrl(countryPath(c.slug))}): ${c.intro} Intakes: ${c.facts[0].value}. Visa: ${c.visa.name}.`).join("\n")}
 
-Also: ${destinations.filter((d) => !countries.some((c) => c.code === d.code)).map((d) => d.name).join(", ")}
+${also.length ? `Also: ${also.join(", ")}` : ""}
 
 ## How the process works
-${steps.map((s, i) => `${i + 1}. ${s.title}: ${s.body}`).join("\n")}
+${process.steps.map((s, i) => `${i + 1}. ${s.title}: ${s.body}`).join("\n")}
 
 ## Frequently asked questions
-${faqs.filter((f) => !f.a.includes("[")).map((f) => `### ${f.q}\n${f.a}`).join("\n\n")}
+${faqs.filter((f) => !f.a.includes("[") && !f.demo).map((f) => `### ${f.q}\n${f.a}`).join("\n\n")}
 
 ## Contact
 ${contact.join("\n")}

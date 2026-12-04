@@ -1,8 +1,13 @@
 import { absoluteUrl, hasValue, site } from "./site";
-import { destinations, faqs, servicePath, services } from "./content";
+import { servicePath } from "./content";
 import type { Post } from "./blog";
-import { countries, countryPath, type Country } from "./destinations";
-import type { ServiceDetail } from "./service-details";
+import { countryPath } from "./destinations";
+import type { DestinationEntry } from "./data";
+import type { ContentOf } from "./site-content";
+import type { Country, FaqItem, ServiceItem, SiteSettings } from "./types";
+
+/** The live data structured data is built from (see loadSchemaContext in data.ts). */
+export type SchemaCtx = { settings: SiteSettings; services: ServiceItem[]; faqs: FaqItem[]; countries: Country[]; seo: ContentOf<"seo">; index: DestinationEntry[] };
 
 type Json = Record<string, unknown>;
 
@@ -14,8 +19,9 @@ const compact = (o: Json): Json =>
 const ORG_ID = absoluteUrl("/#organization");
 const SITE_ID = absoluteUrl("/#website");
 
-export function organizationSchema(): Json {
-  const hasGeo = site.geo.latitude !== 0 || site.geo.longitude !== 0;
+export function organizationSchema({ settings, services, seo, index }: SchemaCtx): Json {
+  const lat = Number(settings.latitude), lng = Number(settings.longitude);
+  const hasGeo = Boolean(settings.latitude && settings.longitude) && Number.isFinite(lat) && Number.isFinite(lng);
   return compact({
     "@type": ["EducationalOrganization", "ProfessionalService"],
     "@id": ORG_ID,
@@ -25,25 +31,25 @@ export function organizationSchema(): Json {
     url: site.url,
     logo: absoluteUrl("/gac-logo.jpg"),
     image: absoluteUrl("/opengraph-image"),
-    description: site.description,
-    slogan: site.tagline,
-    telephone: site.phone,
-    email: site.email,
+    description: seo.description,
+    slogan: seo.ogTitle,
+    telephone: settings.phone,
+    email: settings.email,
     foundingDate: site.foundingYear,
     priceRange: "Free consultation",
-    openingHours: site.openingHours,
-    address: compact({ "@type": "PostalAddress", ...site.address }),
-    geo: hasGeo ? { "@type": "GeoCoordinates", ...site.geo } : undefined,
+    openingHours: settings.openingHours,
+    address: compact({
+      "@type": "PostalAddress",
+      streetAddress: settings.streetAddress,
+      addressLocality: settings.city,
+      addressRegion: settings.region,
+      postalCode: settings.postalCode,
+      addressCountry: settings.countryCode || settings.country,
+    }),
+    geo: hasGeo ? { "@type": "GeoCoordinates", latitude: lat, longitude: lng } : undefined,
     areaServed: { "@type": "Country", name: "Bangladesh" },
-    knowsAbout: [
-      "Study abroad from Bangladesh",
-      "University admission",
-      "Student visa processing",
-      "Bank solvency and fixed deposit for student visa",
-      "IELTS requirements",
-      ...destinations.map((d) => `Study in ${d.name}`),
-    ],
-    sameAs: [...site.sameAs],
+    knowsAbout: [...seo.knowsAbout, ...index.map((d) => `Study in ${d.name}`)],
+    sameAs: settings.sameAs,
     hasOfferCatalog: {
       "@type": "OfferCatalog",
       name: "Study abroad services",
@@ -75,13 +81,13 @@ export function websiteSchema(): Json {
   };
 }
 
-export function webPageSchema(): Json {
+export function webPageSchema(seo: ContentOf<"seo">): Json {
   return {
     "@type": "WebPage",
     "@id": absoluteUrl("/#webpage"),
     url: site.url,
-    name: "Study Abroad Consultancy in Bangladesh | GAC",
-    description: site.description,
+    name: seo.title,
+    description: seo.description,
     inLanguage: site.language,
     isPartOf: { "@id": SITE_ID },
     about: { "@id": ORG_ID },
@@ -90,12 +96,12 @@ export function webPageSchema(): Json {
   };
 }
 
-export function faqSchema(): Json {
+export function faqSchema(faqs: FaqItem[]): Json {
   return {
     "@type": "FAQPage",
     "@id": absoluteUrl("/#faq"),
     // Placeholder and dummy answers are kept out of structured data.
-    mainEntity: faqs.filter((f) => !f.a.includes("[") && !("demo" in f && f.demo)).map((f) => ({
+    mainEntity: faqs.filter((f) => !f.a.includes("[") && !f.demo).map((f) => ({
       "@type": "Question",
       name: f.q,
       acceptedAnswer: { "@type": "Answer", text: f.a },
@@ -103,10 +109,10 @@ export function faqSchema(): Json {
   };
 }
 
-export function homeGraph(): Json {
+export function homeGraph(ctx: SchemaCtx): Json {
   return {
     "@context": "https://schema.org",
-    "@graph": [organizationSchema(), websiteSchema(), webPageSchema(), faqSchema()],
+    "@graph": [organizationSchema(ctx), websiteSchema(), webPageSchema(ctx.seo), faqSchema(ctx.faqs)],
   };
 }
 
@@ -130,18 +136,19 @@ const pageSchema = (type: string, path: string, name: string, description: strin
   about: { "@id": ORG_ID },
 });
 
-export function aboutGraph(description: string): Json {
+export function aboutGraph(description: string, ctx: SchemaCtx): Json {
   return {
     "@context": "https://schema.org",
-    "@graph": [organizationSchema(), websiteSchema(), pageSchema("AboutPage", "/about", `About ${site.shortName}`, description), breadcrumbSchema([["About", "/about"]])],
+    "@graph": [organizationSchema(ctx), websiteSchema(), pageSchema("AboutPage", "/about", `About ${site.shortName}`, description), breadcrumbSchema([["About", "/about"]])],
   };
 }
 
-export function servicesGraph(description: string): Json {
+export function servicesGraph(description: string, ctx: SchemaCtx): Json {
+  const { services } = ctx;
   return {
     "@context": "https://schema.org",
     "@graph": [
-      organizationSchema(),
+      organizationSchema(ctx),
       websiteSchema(),
       { ...pageSchema("CollectionPage", "/services", "Study abroad services", description), mainEntity: { "@type": "ItemList", itemListElement: services.map((s, i) => ({ "@type": "ListItem", position: i + 1, url: absoluteUrl(servicePath(s.id)), name: s.title })) } },
       breadcrumbSchema([["Services", "/services"]]),
@@ -149,7 +156,8 @@ export function servicesGraph(description: string): Json {
   };
 }
 
-export function serviceGraph(s: (typeof services)[number], d: ServiceDetail): Json {
+export function serviceGraph(s: ServiceItem): Json {
+  const d = s.detail;
   const path = servicePath(s.id);
   return {
     "@context": "https://schema.org",
@@ -220,11 +228,12 @@ export function postGraph(p: Post, wordCount: number): Json {
   };
 }
 
-export function destinationsGraph(description: string): Json {
+export function destinationsGraph(description: string, ctx: SchemaCtx): Json {
+  const { countries } = ctx;
   return {
     "@context": "https://schema.org",
     "@graph": [
-      organizationSchema(),
+      organizationSchema(ctx),
       websiteSchema(),
       {
         ...pageSchema("CollectionPage", "/destinations", "Study abroad destinations", description),

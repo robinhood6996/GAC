@@ -1,11 +1,13 @@
 import type { MetadataRoute } from "next";
+import { getContent } from "@/lib/data";
 import { site } from "@/lib/site";
 
-export default function manifest(): MetadataRoute.Manifest {
+export default async function manifest(): Promise<MetadataRoute.Manifest> {
+  const seo = await getContent("seo");
   return {
     name: site.name,
     short_name: site.shortName,
-    description: site.description,
+    description: seo.description,
     start_url: "/",
     display: "standalone",
     background_color: "#FFFFFF",

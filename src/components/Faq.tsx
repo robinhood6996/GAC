@@ -1,17 +1,18 @@
 import Link from "next/link";
-import { faqs } from "@/lib/content";
+import { getContent, getFaqs } from "@/lib/data";
 import { Icon } from "./Icon";
 
 // Native <details> keeps every answer in server-rendered HTML (good for AEO) with zero JS.
-export function Faq() {
+export async function Faq() {
+  const [faqs, sec] = await Promise.all([getFaqs(), getContent("homeSections")]);
   return (
     <section id="faq" aria-labelledby="faq-title" className="section section--l">
       <div className="container grid12 faq">
         <div className="faq__head">
-          <h2 id="faq-title">What students in Bangladesh ask.</h2>
+          <h2 id="faq-title">{sec.faqTitle}</h2>
           <div>
-            <p className="lead">Can&rsquo;t find your answer? Talk to a counsellor directly.</p>
-            <Link href="/#match" data-consult="" className="btn btn--quiet">Ask a counsellor</Link>
+            <p className="lead">{sec.faqLead}</p>
+            <Link href="/#match" data-consult="" className="btn btn--quiet">{sec.faqButton}</Link>
           </div>
         </div>
         <div className="faq__list">

@@ -1,17 +1,16 @@
 import Link from "next/link";
-import { destinations } from "@/lib/content";
-import { countries, countryPath } from "@/lib/destinations";
+import { getDestinationIndex } from "@/lib/data";
 import { Flag } from "./Flag";
 
-/* The sixteen destinations as an index, each with its flag. */
-export function Destinations() {
-  const pages = new Map(countries.map((c) => [c.code, countryPath(c.slug)]));
+/* Every destination as an index, each with its flag: country pages link to their guide. */
+export async function Destinations() {
+  const index = await getDestinationIndex();
   return (
     <ul className="dest__index" aria-label="Study destinations">
-      {destinations.map((d) => (
-        <li key={d.code}>
+      {index.map((d) => (
+        <li key={`${d.code}-${d.name}`}>
           <span className="dest__flag"><Flag code={d.code} height={20} /></span>
-          {pages.get(d.code) ? <Link href={pages.get(d.code)!} className="dest__link">{d.name}</Link> : d.name}
+          {d.href ? <Link href={d.href} className="dest__link">{d.name}</Link> : d.name}
         </li>
       ))}
     </ul>

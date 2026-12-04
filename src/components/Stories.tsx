@@ -1,21 +1,23 @@
-import { stats } from "@/lib/content";
 import Link from "next/link";
+import { getContent, getStats, getTokens } from "@/lib/data";
+import { fill } from "@/lib/site-content";
 import { Destinations } from "./Destinations";
 
 /*
  * Where students go: the destination index and the outcome figures.
- * The figures are DUMMY values from content.ts (demo: true) until GAC supplies real ones.
+ * The heading already states the destination count, so a figure about destinations is left out here.
  * Student stories return here once there are real ones, with names and permission.
  */
-export function Stories() {
-  const figures = stats.filter((s) => s.label !== "Study destinations");
+export async function Stories() {
+  const [stats, sec, tokens] = await Promise.all([getStats(), getContent("homeSections"), getTokens()]);
+  const figures = stats.filter((s) => !/destination|countr/i.test(s.label));
   return (
     <section id="stories" aria-labelledby="stories-title" className="section band">
       <div className="container grid12 dest">
         <div className="dest__head">
-          <h2 id="stories-title">We place students in 16 countries.</h2>
-          <p className="lead">Compare universities across all of them, not just the one a consultant prefers.</p>
-          <Link href="/destinations" className="btn btn--quiet">Explore destinations</Link>
+          <h2 id="stories-title">{fill(sec.storiesTitle, tokens)}</h2>
+          <p className="lead">{fill(sec.storiesLead, tokens)}</p>
+          <Link href="/destinations" className="btn btn--quiet">{sec.storiesButton}</Link>
         </div>
         <dl className="dest__figures">
           {figures.map((f) => (

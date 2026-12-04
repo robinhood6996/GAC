@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { formatDate, latestPosts, type Post } from "@/lib/blog";
+import { formatDate, type Post } from "@/lib/blog";
+import { getContent, getPosts } from "@/lib/data";
 import { Icon } from "./Icon";
 
 /* A post's cover: the photo under a navy shade, with the post's icon tile and category on top. */
@@ -45,14 +46,15 @@ export function PostCard({ post, headingLevel = 3 }: { post: Post; headingLevel?
 }
 
 /* Home-page section: the three newest guides. */
-export function BlogSection() {
-  const list = latestPosts(3);
+export async function BlogSection() {
+  const [all, sec] = await Promise.all([getPosts(), getContent("homeSections")]);
+  const list = all.slice(0, 3);
   return (
     <section id="blog" aria-labelledby="blog-title" className="section blog-home">
       <div className="container grid12 blog-home__grid">
         <div className="blog-home__head">
-          <h2 id="blog-title">Guides for studying abroad.</h2>
-          <p className="lead">Practical answers on admission, visas and funding, from the GAC counselling team.</p>
+          <h2 id="blog-title">{sec.blogTitle}</h2>
+          <p className="lead">{sec.blogLead}</p>
           <Link href="/blog" className="btn btn--quiet">
             All guides
             <Icon name="right" size={18} />

@@ -1,5 +1,36 @@
 [
  {
+  "scope": "app",
+  "shape": "app screen",
+  "theme": "brand",
+  "axes": "light/geometric-sans/warm",
+  "hero": "none",
+  "nav": "navy sidebar, collapses under 60rem",
+  "footer": "none",
+  "imagery": "none",
+  "photos": [],
+  "entry": "/admin",
+  "sections": [
+   "dashboard queue",
+   "leads table",
+   "lead detail",
+   "post editor",
+   "destination editor",
+   "service editor",
+   "faqs",
+   "media",
+   "settings",
+   "team",
+   "account",
+   "login"
+  ],
+  "signature": "the new-requests queue with call, WhatsApp and mark-contacted inline",
+  "waived": [],
+  "prompt": "admin panel: dynamic content, admin auth, form submission mail",
+  "date": "2026-11-29",
+  "mode": "build"
+ },
+ {
   "mode": "redesign",
   "depth": "full",
   "scope": "page",

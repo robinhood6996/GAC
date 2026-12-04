@@ -1,13 +1,13 @@
 import type { MetadataRoute } from "next";
-import { absoluteUrl } from "@/lib/site";
 import { buildDate } from "@/lib/build-time";
-import { servicePath, services } from "@/lib/content";
-import { posts } from "@/lib/blog";
-import { countries, countryPath } from "@/lib/destinations";
+import { servicePath } from "@/lib/content";
+import { getCountries, getPosts, getServices } from "@/lib/data";
+import { countryPath } from "@/lib/destinations";
+import { absoluteUrl } from "@/lib/site";
 
-// Every route on the site. Services and posts are read from their data files, so new ones appear automatically.
+// Every public route. Services, countries and posts come from the database, so new ones appear automatically.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const lastModified = await buildDate();
+  const [lastModified, services, countries, posts] = await Promise.all([buildDate(), getServices(), getCountries(), getPosts()]);
   return [
     { url: absoluteUrl("/"), lastModified, changeFrequency: "weekly", priority: 1 },
     { url: absoluteUrl("/about"), lastModified, changeFrequency: "monthly", priority: 0.7 },

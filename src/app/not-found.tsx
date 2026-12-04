@@ -1,16 +1,18 @@
 import Link from "next/link";
 import { Footer } from "@/components/Footer";
-import { Header } from "@/components/Header";
+import { SiteHeader } from "@/components/SiteHeader";
 import { ButtonLink } from "@/components/ui";
+import { getContent } from "@/lib/data";
 
-export default function NotFound() {
+export default async function NotFound() {
+  const pages = await getContent("pages");
   return (
     <>
-      <Header />
+      <SiteHeader />
       <main id="main" className="page-hero not-found">
         <div className="container page-hero__text">
-          <h1 id="page-title">This page has moved or never existed.</h1>
-          <p className="lead">Try one of these instead.</p>
+          <h1 id="page-title">{pages.notFoundTitle}</h1>
+          <p className="lead">{pages.notFoundLead}</p>
           <div className="page-hero__actions">
             <ButtonLink href="/">Go to the home page</ButtonLink>
             <ButtonLink href="/services" variant="quiet">Our services</ButtonLink>

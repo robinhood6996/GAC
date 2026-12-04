@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "./Icon";
+import type { FormOptions } from "@/lib/data";
 import { LeadForm } from "./LeadForm";
 
 /*
@@ -11,7 +12,7 @@ import { LeadForm } from "./LeadForm";
  * work without script). A floating button keeps the offer on every page. Native <dialog> gives
  * focus trapping, Escape to close and the backdrop; closing returns focus to the trigger.
  */
-export function ConsultModal() {
+export function ConsultModal({ title, lead, options }: { title: string; lead: string; options: FormOptions }) {
   const ref = useRef<HTMLDialogElement>(null);
   const opener = useRef<HTMLElement | null>(null);
   const pathname = usePathname();
@@ -35,6 +36,8 @@ export function ConsultModal() {
 
   const close = () => ref.current?.close();
 
+  if (pathname.startsWith("/admin")) return null;
+
   return (
     <>
       <button type="button" className="consult-fab" data-consult="">
@@ -52,14 +55,14 @@ export function ConsultModal() {
         <div className="consult__panel">
           <div className="consult__head">
             <div>
-              <h2 id="consult-title">Book your free consultation.</h2>
-              <p>Three quick questions. A GAC counsellor will call you back within one working day.</p>
+              <h2 id="consult-title">{title}</h2>
+              <p>{lead}</p>
             </div>
             <button type="button" className="consult__close" onClick={close} aria-label="Close">
               <Icon name="close" size={20} />
             </button>
           </div>
-          <LeadForm key={round} source={`popup:${pathname}`} initialDestinations={destination ? [destination] : undefined} />
+          <LeadForm key={round} options={options} source={`popup:${pathname}`} initialDestinations={destination ? [destination] : undefined} />
         </div>
       </dialog>
     </>
