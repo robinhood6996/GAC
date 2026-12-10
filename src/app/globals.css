@@ -851,4 +851,58 @@
   .consult .lead-form { gap: var(--space-lg); }
   @keyframes consult-in { from { opacity: 0; transform: translateY(16px) scale(0.98); } to { opacity: 1; transform: none; } }
   @media (max-width: 40rem) { .consult__panel { padding: var(--space-lg); } .consult-fab { right: var(--space-sm); bottom: var(--space-sm); padding: 0 var(--space-md); } }
+
+  /* ---------- Amber seal: small gold marks across sections ----------
+   * Navy and signal blue carry the surfaces; amber is the seal, roughly a tenth of the page.
+   * On navy: --color-accent. On light surfaces: --color-accent-text for text/icons, --color-accent-soft for chip fills.
+   * One recurring motif: a short gold tick sitting on a hairline (hero stats, about, benefits, FAQ, footer heads). */
+
+  /* Gold tick on hairlines */
+  .hero-og dl > div, .benefits__rows li, .about__dl, .faq__list { position: relative; }
+  .hero-og dl > div::before, .benefits__rows li::before, .about__dl::before, .faq__list::before { content: ""; position: absolute; left: 0; top: -1px; width: 36px; height: 3px; border-radius: 0 0 3px 3px; background: var(--color-accent); transition: width var(--dur-long) var(--ease-out); }
+  .benefits__rows li:hover::before { width: 96px; }
+  @media (prefers-reduced-motion: reduce) { .benefits__rows li::before { transition: none; } }
+
+  /* Gold swash under the blue accent words in section and page heads */
+  .svc__accent::after { border-bottom-color: var(--color-accent); }
+  .accent-line { position: relative; width: fit-content; }
+  .accent-line::after { content: ""; position: absolute; left: 0; bottom: -0.1em; width: 2.1em; height: 0.28em; border-bottom: 3px solid var(--color-accent); border-radius: 0 0 50% 50%; }
+  .svc__eyebrow svg { color: var(--color-accent-text); }
+
+  /* Chrome */
+  .util svg, .mast__col svg { color: var(--color-accent); }
+  .mast__word::after { content: "."; color: var(--color-accent); }
+  .mast__col h2::after { content: ""; display: block; width: 24px; height: 2px; margin-top: var(--space-xs); border-radius: 2px; background: var(--color-accent); }
+  .crumbs li > svg { color: var(--color-accent-text); }
+
+  /* About */
+  .about__quote { padding-left: var(--space-md); border-left: 4px solid var(--color-accent); }
+
+  /* Process: gold tip on the progress rail, a gold halo on the current step, gold seal on each card */
+  .process__rail i { background: linear-gradient(180deg, var(--color-signal-2) 72%, var(--color-accent)); }
+  .process__line i { background: linear-gradient(90deg, var(--color-signal-2) 72%, var(--color-accent)); }
+  .process__index li a[aria-current="step"] .process__num, .process__stepper li a[aria-current="step"] { box-shadow: 0 0 0 3px var(--color-card), 0 0 0 5px var(--color-accent), 0 10px 22px -8px color-mix(in oklab, var(--color-signal-2) 75%, transparent); }
+  .step-card__spot-badge { background: var(--color-accent); color: var(--color-accent-ink); box-shadow: 0 0 0 3px var(--color-card), 0 8px 18px -6px color-mix(in oklab, var(--color-accent-deep) 80%, transparent); }
+
+  /* Services: gold icon chip on the selected tab, a gold pin and book in the scene, cream chips on the trust strip */
+  .services__tab[aria-selected="true"] .services__tab-icon { background: var(--color-accent); color: var(--color-accent-ink); }
+  .svc-art__pin--b { color: var(--color-accent); filter: drop-shadow(0 0 6px color-mix(in oklab, var(--color-accent) 80%, transparent)); }
+  .svc-art__books i:nth-child(2) { background: linear-gradient(180deg, var(--color-accent-2), var(--color-accent-deep)); }
+  .svc__trust svg { box-sizing: content-box; flex-shrink: 0; padding: var(--space-xs); border-radius: 50%; background: var(--color-accent-soft); color: var(--color-accent-text); }
+
+  /* Destinations band: the figures in gold on navy */
+  .dest__figures dd { color: var(--color-accent); }
+
+  /* FAQ: chevron in a chip that turns gold when open */
+  .faq__list summary svg { box-sizing: content-box; padding: 6px; border-radius: 50%; background: var(--color-sky-50); transition: transform var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out); }
+  .faq__list details[open] summary svg { background: var(--color-accent); color: var(--color-accent-ink); }
+
+  /* Blog */
+  .post-card__latest { padding: var(--space-3xs) var(--space-sm); border-radius: var(--radius-pill); background: var(--color-accent-soft); color: var(--color-accent-text); }
+  .post-byline__tag { background: var(--color-accent-soft); color: var(--color-accent-text); }
+  .prose li::marker, .post-toc li::marker { color: var(--color-accent-text); }
+
+  /* Inner pages */
+  .hub-steps__num, .tile__num { color: var(--color-accent-text); }
+  .facts-strip dt svg, .work-note h3 svg { color: var(--color-accent-text); }
 }

@@ -61,6 +61,9 @@
   --color-success-ink: oklch(42% 0.12 150);
   --color-live: oklch(72% 0.19 150);
   --color-accent-deep: oklch(70% 0.15 75);
+  /* Amber for light surfaces: a cream tint for chips, and a deep amber that passes AA as text/icons on card, sky-50 and the tint. */
+  --color-accent-soft: oklch(95.5% 0.05 86);
+  --color-accent-text: oklch(50% 0.115 66);
   --color-danger: oklch(52% 0.19 27);
   --color-warn-soft: oklch(95% 0.06 85);
 }
