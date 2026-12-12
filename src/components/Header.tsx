@@ -162,7 +162,7 @@ function HeaderView({ services, destinations, contact, navLinks, ctaLabel, pathn
           </nav>
 
           <div className="slab__actions">
-            <Link href="/#match" data-consult="" className="btn btn--quiet slab__cta">{ctaLabel}</Link>
+            <Link href="/#match" data-consult="" className="btn slab__cta">{ctaLabel}</Link>
             <button
               type="button"
               className="slab__menu"

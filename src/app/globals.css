@@ -206,7 +206,7 @@
   .process__index a[aria-current="step"] .process__pill { background: linear-gradient(95deg, var(--color-sky-150), var(--color-sky-50)); font-weight: 700; box-shadow: 0 16px 30px -18px color-mix(in oklab, var(--color-signal) 60%, transparent); }
 
   /* Phone stepper: sticky under the nav. */
-  .process__stepper { position: sticky; top: var(--nav-h); z-index: 20; grid-column: 1 / -1; margin-inline: calc(-1 * var(--gutter)); padding: var(--space-sm) var(--gutter) var(--space-xs); background: color-mix(in oklab, var(--color-sky-50) 90%, transparent); backdrop-filter: blur(10px); }
+  .process__stepper { position: sticky; top: var(--nav-h); z-index: 20; grid-column: 1 / -1; margin-inline: calc(-1 * var(--gutter)); padding: var(--space-sm) var(--gutter) var(--space-xs); background: var(--color-sky-50); }
   .process__stepper ol { position: relative; display: flex; justify-content: space-between; margin: 0; padding: 0; list-style: none; }
   .process__stepper a { width: 40px; height: 40px; text-decoration: none; }
   .process__line { position: absolute; left: calc(var(--gutter) + 20px); right: calc(var(--gutter) + 20px); top: calc(var(--space-sm) + 19px); height: 2px; background: var(--color-rule); }
@@ -225,7 +225,7 @@
   .step-card__icon { position: absolute; left: 50%; top: 16px; z-index: 1; display: flex; align-items: center; justify-content: center; width: 72px; height: 72px; border-radius: 22px; background: linear-gradient(150deg, var(--color-signal-2), var(--color-signal)); color: var(--color-field-ink); box-shadow: 0 16px 30px -10px color-mix(in oklab, var(--color-signal-2) 85%, transparent), inset 0 2px 0 color-mix(in oklab, var(--color-white) 28%, transparent); transform: translateX(-50%) rotate(-6deg); }
   .step-card__num { position: absolute; right: var(--space-lg); top: 6px; color: color-mix(in oklab, var(--color-blue-400) 32%, transparent); font: 800 clamp(4rem, 6vw, 6.25rem)/1 var(--font-display); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
   .step-card__wave { position: absolute; left: -1px; bottom: -2px; z-index: 2; width: calc(100% + 2px); height: 46px; }
-  .step-card__wave-back { fill: var(--color-signal-2); }
+  .step-card__wave-back { fill: var(--color-accent); }
   .step-card__wave-front { fill: var(--color-card); }
   .step-card__body { position: relative; z-index: 2; display: flex; flex: 1; flex-direction: column; gap: var(--space-sm); margin-top: calc(-1 * var(--space-2xs)); padding: var(--space-xs) var(--space-lg) var(--space-lg); background: var(--color-card); }
   .step-card__meta { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); }
@@ -913,4 +913,15 @@
   /* Inner pages */
   .hub-steps__num, .tile__num { color: var(--color-accent-text); }
   .facts-strip dt svg, .work-note h3 svg { color: var(--color-accent-text); }
+
+  /* Links: yellow on hover. Bright gold on the navy surfaces; the deeper gold text tone on light ones so the words stay readable. */
+  .util a:hover, .slab__links a:hover, .slab__trigger:hover, .slab__trigger[aria-expanded="true"],
+  .slab__drawer li a:hover, .slab__drawer .slab__drawer-sub li a:hover, .slab__drawer-toggle:hover,
+  .mast__col a:hover, .mast__legal a:hover, .band .dest__link:hover, .dcard:hover .dcard__link { color: var(--color-accent); }
+  .slab__drawer li a, .slab__drawer-toggle { transition: color var(--dur-short) var(--ease-out); }
+  .textlink:hover, .crumbs a:hover, .post-toc a:hover, .post-back:hover, .compare__table th[scope="row"] a:hover,
+  .slab__links .slab__menu-panel a:hover, .slab__links .slab__menu-panel a.slab__menu-all:hover,
+  .svc-card:hover .svc-card__link, .post-card:hover .post-card__link, .svc-other:hover,
+  .svc-other:hover > svg, .dest-more__chip:hover { color: var(--color-accent-text); }
+  .band .dest__link:hover { text-decoration-color: currentColor; }
 }

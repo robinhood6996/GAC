@@ -10,7 +10,7 @@ const SHRINK = 0.05; // how much a card shrinks for every card stacked over it
 /*
  * Process: a scroll-linked stacking deck.
  * Every card is sticky at a slightly lower offset, so the next card slides up over the previous one,
- * and covered cards shrink with the scroll (written straight to the DOM in a rAF, no React render per frame).
+ * and on desktop covered cards shrink with the scroll (written straight to the DOM in a rAF, no React render per frame).
  * Desktop pairs the deck with a sticky step list; phones get a sticky numbered stepper above it.
  * Where stacking is off (short screens) the cards are a plain list, and the script stands down.
  */
@@ -48,6 +48,10 @@ export function ProcessDeck({ steps, head }: { steps: ProcessStep[]; head: Proce
     let shown = -1; // what is drawn; eases towards target so wheel steps glide instead of jump
     let prev = 0;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+    /* Phones stack with CSS sticky alone. Script-written transforms on sticky cards fall a frame behind the
+       browser's own touch scrolling there (worst on iOS Safari), and the cards visibly shake. */
+    const phone = window.matchMedia("(max-width: 63.99rem)");
+    const flat = () => still.matches || phone.matches;
 
     const slots = () => Array.from(deckRef.current?.children ?? []) as HTMLElement[];
 
@@ -81,7 +85,8 @@ export function ProcessDeck({ steps, head }: { steps: ProcessStep[]; head: Proce
       slots().forEach((slot, i) => {
         const card = slot.firstElementChild as HTMLElement;
         const cover = Math.min(Math.max(p - i, 0), n - 1 - i);
-        card.style.transform = cover > 0.0005 && !still.matches ? `scale(${(1 - cover * SHRINK).toFixed(4)})` : "";
+        if (flat()) { card.style.transform = ""; card.style.removeProperty("--cover"); return; }
+        card.style.transform = cover > 0.0005 ? `scale(${(1 - cover * SHRINK).toFixed(4)})` : "";
         card.style.setProperty("--cover", Math.min(cover, 1).toFixed(3));
       });
       if (railRef.current) railRef.current.style.transform = `scaleY(${p / (n - 1)})`;
@@ -93,7 +98,7 @@ export function ProcessDeck({ steps, head }: { steps: ProcessStep[]; head: Proce
       if (!stacking) return;
       const dt = prev ? Math.min(t - prev, 64) : 16.7;
       prev = t;
-      if (shown < 0 || still.matches) shown = target;
+      if (shown < 0 || flat()) shown = target;
       else shown += (target - shown) * (1 - Math.pow(1 - 0.16, dt / 16.7)); // frame-rate independent ease
       if (Math.abs(target - shown) < 0.0008) shown = target;
       draw(shown);
